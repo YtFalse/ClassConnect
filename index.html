@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusMate | Student Portal</title>
+<style>
+:root{--red:#e94b62;--deep:#bd263f;--pink:#fff0f2;--soft:#ffdce2;--green:#239b62;--ink:#28252a;--muted:#777}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#fff 0%,#fff3f4 100%);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid #f3d5da;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800;color:var(--deep)}.brand span{color:#555;font-weight:500}
+button{border:0;border-radius:10px;padding:10px 15px;background:var(--red);color:white;font-weight:700;cursor:pointer}
+button:hover{background:var(--deep)}button.secondary{background:#fff;color:var(--deep);border:1px solid var(--soft)}
+input,select,textarea{width:100%;padding:11px;border:1px solid #e8cbd0;border-radius:9px;margin:6px 0 12px;font:inherit;background:white}
+label{font-size:13px;font-weight:700;color:#555}
+main{max-width:1100px;margin:28px auto;padding:0 16px}.panel,.card{background:#fff;border:1px solid #f2d9dd;border-radius:16px;padding:20px;box-shadow:0 8px 25px #bd263f0c}
+.auth{max-width:440px;margin:55px auto}.tabs{display:flex;gap:8px;margin-bottom:18px}.tabs button{flex:1}
+h1,h2,h3{margin-top:0}h2{color:var(--deep)}.muted{color:var(--muted);font-size:14px}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}nav button{background:#fff;color:var(--deep);border:1px solid var(--soft)}nav button.active{background:var(--red);color:white}
+table{width:100%;border-collapse:collapse;margin-top:12px;background:white}th,td{padding:10px;border-bottom:1px solid #f2e1e4;text-align:left;font-size:14px}th{background:var(--pink)}
+.badge{display:inline-block;padding:4px 9px;border-radius:20px;background:var(--pink);color:var(--deep);font-size:12px;font-weight:700}
+.present{color:var(--green);font-weight:bold}.absent{color:var(--deep);font-weight:bold}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}.day{padding:9px 2px;text-align:center;border-radius:8px;background:#f6f6f6;font-size:12px}.day.p{background:#dff5e9;color:#147348}.day.a{background:#ffe0e5;color:#a51f38}
+.stat{font-size:26px;font-weight:800;color:var(--deep)}.notice{padding:12px;background:var(--pink);border-radius:10px;margin:8px 0}
+.checks{display:flex;gap:10px;flex-wrap:wrap}.checks label{display:flex;align-items:center;gap:4px}.checks input{width:auto;margin:0}
+.small{font-size:12px}.danger{background:#555}.danger:hover{background:#222}
+footer{text-align:center;color:#999;font-size:12px;padding:30px}
+@media(max-width:600px){header{padding:13px}main{margin:18px auto}.panel,.card{padding:15px}th,td{padding:7px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand">CampusMate <span>| Student Portal</span></div><div id="headerActions"></div></header>
+<main>
+<section id="authView" class="auth panel">
+<h2>Welcome to CampusMate</h2><p class="muted">Sign in after your account has been approved, or request student/teacher access.</p>
+<div class="tabs"><button id="loginTab">Login</button><button class="secondary" id="requestTab">Request Access</button></div>
+<form id="loginForm">
+<label>Email</label><input id="loginEmail" type="email" required>
+<label>Password</label><input id="loginPassword" type="password" required>
+<button type="submit">Login</button>
+</form>
+<form id="requestForm" class="hidden">
+<label>Full name</label><input id="reqName" required>
+<label>Email</label><input id="reqEmail" type="email" required>
+<label>Password</label><input id="reqPassword" type="password" minlength="6" required>
+<label>Requested role</label><select id="reqRole"><option value="student">Student</option><option value="teacher">Teacher</option></select>
+<label>Branch (students only)</label><select id="reqBranch"><option>Electronics & Computer</option><option>Computer</option><option>Data Science</option><option>AIML</option><option>Mechanical</option><option>Electrical</option></select>
+<label>Roll number (students only)</label><input id="reqRoll" placeholder="e.g. 12">
+<button type="submit">Send Request</button>
+</form>
+<p id="authMessage" class="muted"></p>
+</section>
+
+<section id="appView" class="hidden">
+<div class="panel">
+<h2 id="welcome">Dashboard</h2><p id="roleLine" class="muted"></p>
+<nav id="nav"></nav><div id="content"></div>
+</div>
+</section>
+</main>
+<footer>CampusMate • Watermelon red & white theme</footer>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+/* STEP 1: Replace these values with your Firebase project's web app configuration. */
+var firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_PROJECT_ID.appspot.com",
+  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+var configured = firebaseConfig.apiKey !== "PASTE_API_KEY";
+var auth, db, currentUser=null, currentProfile=null, currentTab="";
+if(configured){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();}
+var $=function(id){return document.getElementById(id)};
+function msg(t){$("authMessage").textContent=t}
+function showAuth(){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("headerActions").innerHTML=""; }
+function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("headerActions").innerHTML='<button class="secondary" id="logoutBtn">Logout</button>'; $("logoutBtn").onclick=function(){auth.signOut()}; }
+$("loginTab").onclick=function(){$("loginForm").classList.remove("hidden");$("requestForm").classList.add("hidden");msg("");};
+$("requestTab").onclick=function(){$("requestForm").classList.remove("hidden");$("loginForm").classList.add("hidden");msg("");};
+$("reqRole").onchange=function(){$("reqBranch").disabled=this.value==="teacher";$("reqRoll").disabled=this.value==="teacher";};
+$("loginForm").onsubmit=async function(e){e.preventDefault();if(!configured)return msg("Add your Firebase config in index.html first.");try{await auth.signInWithEmailAndPassword($("loginEmail").value,$("loginPassword").value);msg("");}catch(err){msg(err.message)}};
+$("requestForm").onsubmit=async function(e){e.preventDefault();if(!configured)return msg("Add your Firebase config in index.html first.");var email=$("reqEmail").value.trim(),password=$("reqPassword").value;try{
+let cred=await auth.createUserWithEmailAndPassword(email,password);
+await db.collection("accessRequests").doc(cred.user.uid).set({uid:cred.user.uid,name:$("reqName").value.trim(),email:email,requestedRole:$("reqRole").value,branch:$("reqRole").value==="student"?$("reqBranch").value:"",roll:$("reqRole").value==="student"?$("reqRoll").value:"",status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+await auth.signOut();msg("Request sent. Wait for admin approval before logging in.");
+}catch(err){msg(err.message)}};
+if(configured){auth.onAuthStateChanged(async function(user){currentUser=user;if(!user){showAuth();return;}try{
+let snap=await db.collection("users").doc(user.uid).get();
+if(!snap.exists){await auth.signOut();showAuth();msg("Your access request is pending or has not been approved.");return;}
+currentProfile=snap.data();if(currentProfile.status==="disabled"){await auth.signOut();showAuth();msg("Your account is disabled. Contact the administrator.");return;}
+showApp();renderDashboard();
+}catch(err){await auth.signOut();showAuth();msg("Could not load profile: "+err.message)}});}
+function nav(items){$("nav").innerHTML=items.map(x=>'<button data-tab="'+x[0]+'">'+x[1]+'</button>').join("");Array.from($("nav").querySelectorAll("button")).forEach(b=>b.onclick=function(){currentTab=this.dataset.tab;renderTab();});}
+function renderDashboard(){
+$("welcome").textContent="Welcome, "+(currentProfile.name||"User");
+$("roleLine").textContent="Role: "+currentProfile.role+(currentProfile.branch?" • "+currentProfile.branch:"");
+let items=currentProfile.role==="admin"?[["requests","Access Requests"],["students","Students / Make CR"],["teachers","Teachers"],["notices","Notices"]]:
+currentProfile.role==="teacher"?[["attendance","Attendance"],["assignment","Assignments"],["practical","Practical"]]:
+currentProfile.role==="cr"?[["notes","Upload Notes"]]:[["attendance","My Attendance"],["assignments","My Assignments"],["notes","Subject Notes"],["notices","Notices"]];
+nav(items);currentTab=items[0][0];renderTab();
+}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function renderTab(){let c=$("content");c.innerHTML="Loading...";
+try{
+if(currentProfile.role==="admin")return await adminTab(currentTab,c);
+if(currentProfile.role==="teacher")return await teacherTab(currentTab,c);
+if(currentProfile.role==="cr")return await crTab(c);
+return await studentTab(currentTab,c);
+}catch(e){c.innerHTML='<p class="muted">Error: '+esc(e.message)+'</p>'}}
+async function adminTab(tab,c){
+if(tab==="requests"){
+let s=await db.collection("accessRequests").where("status","==","pending").get();let html='<h3>Pending access requests</h3>';
+s.forEach(d=>{let x=d.data();html+='<div class="notice"><b>'+esc(x.name)+'</b> • '+esc(x.email)+' • '+esc(x.requestedRole)+' '+esc(x.branch)+'<div class="toolbar"><button onclick="approveRequest(\''+d.id+'\')">Approve</button><button class="danger" onclick="rejectRequest(\''+d.id+'\')">Reject</button></div></div>'});
+c.innerHTML=html+(s.empty?'<p class="muted">No pending requests.</p>':"");
+}else if(tab==="students"){
+let s=await db.collection("users").where("role","==","student").get();let html='<h3>Branch-wise students / Make CR</h3><label>Branch</label><select id="adminBranch"><option value="">All branches</option>'+branches.map(b=>'<option>'+b+'</option>').join("")+'</select><div id="studentRows"></div>';c.innerHTML=html;
+function fill(){let branch=$("adminBranch").value;let rows=[];s.forEach(d=>{let x=d.data();if(!branch||x.branch===branch)rows.push({id:d.id,...x})});$("studentRows").innerHTML='<table><tr><th>Name</th><th>Branch</th><th>Roll</th><th>Account</th><th>Action</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.branch)+'</td><td>'+esc(x.roll)+'</td><td>'+esc(x.status||"active")+'</td><td><button onclick="makeCR(\''+x.id+'\')">Make CR</button> <button class="secondary" onclick="toggleUser(\''+x.id+'\',\''+(x.status==="disabled"?"active":"disabled")+'\')">'+(x.status==="disabled"?"Restore":"Disable")+'</button></td></tr>').join("")+'</table>'}
+$("adminBranch").onchange=fill;fill();
+}else if(tab==="teachers"){
+let s=await db.collection("users").where("role","==","teacher").get();c.innerHTML='<h3>Teacher list</h3>'+ (s.empty?"No teachers approved yet.":'<table><tr><th>Name</th><th>Email</th></tr>'+s.docs.map(d=>'<tr><td>'+esc(d.data().name)+'</td><td>'+esc(d.data().email)+'</td></tr>').join("")+'</table>');
+}else if(tab==="notices"){
+c.innerHTML='<h3>Upload notice</h3><label>Notice title</label><input id="noticeTitle"><label>Message</label><textarea id="noticeText" rows="4"></textarea><button onclick="postNotice()">Publish notice</button><div id="noticeMsg"></div>';
+}}
+var branches=["Electronics & Computer","Computer","Data Science","AIML","Mechanical","Electrical"];
+window.approveRequest=async function(id){let d=await db.collection("accessRequests").doc(id).get();if(!d.exists)return;let x=d.data();await db.collection("users").doc(id).set({uid:id,name:x.name,email:x.email,role:x.requestedRole,branch:x.branch||"",roll:x.roll||"",status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()});await db.collection("accessRequests").doc(id).update({status:"approved"});renderTab()};
+window.rejectRequest=async function(id){await db.collection("accessRequests").doc(id).update({status:"rejected"});renderTab()};
+window.makeCR=async function(id){await db.collection("users").doc(id).update({role:"cr"});alert("CR role assigned.");renderTab()};
+window.toggleUser=async function(id,status){await db.collection("users").doc(id).update({status:status});renderTab()};
+window.postNotice=async function(){await db.collection("notices").add({title:$("noticeTitle").value,text:$("noticeText").value,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});$("noticeMsg").textContent="Notice published.";};
+async function teacherTab(tab,c){
+let s=await db.collection("users").where("role","==","student").get();let students=[];s.forEach(d=>{let x=d.data();students.push({id:d.id,...x})});
+let html='<h3>'+({attendance:"Branch-wise attendance",assignment:"Assignment completion",practical:"Practical completion"}[tab])+'</h3><label>Branch</label><select id="tBranch">'+branches.map(b=>'<option>'+b+'</option>').join("")+'</select><label>Date</label><input id="tDate" type="date" value="'+new Date().toISOString().slice(0,10)+'"><div id="teacherRows"></div><button id="saveTeacher">Save changes</button><p id="teacherMsg" class="muted"></p>';c.innerHTML=html;
+function fill(){let branch=$("tBranch").value,arr=students.filter(x=>x.branch===branch);$("teacherRows").innerHTML='<table><tr><th>Student</th><th>Roll</th><th>'+ (tab==="attendance"?"Present?":tab==="assignment"?"Assignments 1–5":"Practical")+'</th></tr>'+arr.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.roll)+'</td><td>'+(tab==="attendance"?'<select data-id="'+x.id+'"><option value="present">Present</option><option value="absent">Absent</option></select>': '<div class="checks">'+Array.from({length:tab==="assignment"?5:1},(_,i)=>'<label><input type="checkbox" data-id="'+x.id+'" data-n="'+(i+1)+'"> '+(tab==="assignment"?"A"+(i+1):"Completed")+'</label>').join("")+'</div>')+'</td></tr>').join("")+'</table>'}
+$("tBranch").onchange=fill;fill();
+$("saveTeacher").onclick=async function(){let date=$("tDate").value;if(!date)return alert("Select date.");let batch=db.batch();if(tab==="attendance"){$("teacherRows").querySelectorAll("select[data-id]").forEach(el=>{let ref=db.collection("attendance").doc(el.dataset.id+"_"+date);batch.set(ref,{studentId:el.dataset.id,date:date,status:el.value,branch:$("tBranch").value,markedBy:currentUser.uid})})}
+else{$("teacherRows").querySelectorAll('input[type=checkbox]').forEach(el=>{let ref=db.collection(tab==="assignment"?"assignments":"practicals").doc(el.dataset.id+"_"+el.dataset.n);let data={studentId:el.dataset.id,item:Number(el.dataset.n),completed:el.checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid};batch.set(ref,data,{merge:true})})}
+await batch.commit();$("teacherMsg").textContent="Saved successfully.";};
+}
+async function studentTab(tab,c){
+if(tab==="attendance"){let s=await db.collection("attendance").where("studentId","==",currentUser.uid).get();let records={};s.forEach(d=>records[d.data().date]=d.data().status);let present=Object.values(records).filter(x=>x==="present").length,absent=Object.values(records).filter(x=>x==="absent").length,total=present+absent,percent=total?Math.round(present/total*100):0;
+let html='<h3>My attendance</h3><div class="grid"><div class="card"><div class="stat">'+present+'</div>Present days</div><div class="card"><div class="stat">'+absent+'</div>Absent days</div><div class="card"><div class="stat">'+percent+'%</div>Attendance</div></div><p class="muted">Calendar colours: green = present, red = absent. Days without a record are not marked.</p><label>Month</label><input id="calMonth" type="month" value="'+new Date().toISOString().slice(0,7)+'"><div id="calendar" class="calendar"></div>';c.innerHTML=html;
+function calendar(){let [y,m]=$("calMonth").value.split("-").map(Number),first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate(),out=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>'<div class="day"><b>'+x+'</b></div>').join("");for(let i=0;i<first;i++)out+='<div></div>';for(let d=1;d<=days;d++){let key=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"),v=records[key];out+='<div class="day '+(v==="present"?"p":v==="absent"?"a":"")+'">'+d+'</div>'}$("calendar").innerHTML=out}
+$("calMonth").onchange=calendar;calendar();
+}else if(tab==="assignments"){let s=await db.collection("assignments").where("studentId","==",currentUser.uid).get();let vals={};s.forEach(d=>vals[d.data().item]=d.data().completed);c.innerHTML='<h3>My assignments</h3><p>Completed: '+Object.values(vals).filter(Boolean).length+' / 5</p>'+[1,2,3,4,5].map(i=>'<div class="notice">Assignment '+i+' — '+(vals[i]?"<span class=present>Completed</span>":"<span class=absent>Pending</span>")+'</div>').join("")+'<h3>Practical</h3>';let p=await db.collection("practicals").doc(currentUser.uid+"_1").get();c.innerHTML+='<div class="notice">'+(p.exists&&p.data().completed?"Completed":"Pending")+'</div>';
+}else if(tab==="notes"){let s=await db.collection("notes").where("branch","==",currentProfile.branch).get();c.innerHTML='<h3>Subject notes</h3>'+(s.empty?"No notes uploaded yet.":s.docs.map(d=>'<div class="notice"><b>'+esc(d.data().subject)+'</b><p>'+esc(d.data().title)+'</p><a target="_blank" href="'+esc(d.data().url)+'">Open notes</a></div>').join(""));
+}else if(tab==="notices"){let s=await db.collection("notices").orderBy("createdAt","desc").get();c.innerHTML='<h3>Notices</h3>'+(s.empty?"No notices yet.":s.docs.map(d=>'<div class="notice"><b>'+esc(d.data().title)+'</b><p>'+esc(d.data().text)+'</p></div>').join(""));}}
+async function crTab(c){c.innerHTML='<h3>Upload subject notes</h3><label>Subject</label><input id="noteSubject"><label>Title</label><input id="noteTitle"><label>Public file URL</label><input id="noteUrl" type="url" placeholder="Paste a shareable HTTPS link"><p class="muted">For this starter version, upload the file to an approved file host and paste its shareable link. Firebase Storage can be added after enabling billing/choosing a storage plan.</p><button onclick="uploadNote()">Add notes</button><p id="noteMsg" class="muted"></p>'}
+window.uploadNote=async function(){await db.collection("notes").add({subject:$("noteSubject").value,title:$("noteTitle").value,url:$("noteUrl").value,branch:currentProfile.branch,uploadedBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("noteMsg").textContent="Notes link added."};
+</script>
+</body>
+</html>

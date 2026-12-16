@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myProfile() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function roleIs(r) {
+      return myProfile() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == r &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == "active";
+    }
+    function admin() { return roleIs("admin"); }
+    function teacher() { return roleIs("teacher"); }
+    function cr() { return roleIs("cr"); }
+    function student() { return roleIs("student"); }
+
+    match /accessRequests/{uid} {
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.status == "pending";
+      allow read, update, delete: if admin();
+    }
+    match /users/{uid} {
+      allow read: if admin() || (signedIn() && request.auth.uid == uid)
+        || (teacher() && resource.data.role == "student");
+      allow create: if admin();
+      allow update, delete: if admin();
+    }
+    match /attendance/{recordId} {
+      allow read: if admin() || teacher() ||
+        (signedIn() && resource.data.studentId == request.auth.uid);
+      allow create, update: if teacher();
+      allow delete: if admin();
+    }
+    match /assignments/{recordId} {
+      allow read: if admin() || teacher() ||
+        (signedIn() && resource.data.studentId == request.auth.uid);
+      allow create, update: if teacher();
+      allow delete: if admin();
+    }
+    match /practicals/{recordId} {
+      allow read: if admin() || teacher() ||
+        (signedIn() && resource.data.studentId == request.auth.uid);
+      allow create, update: if teacher();
+      allow delete: if admin();
+    }
+    match /notes/{noteId} {
+      allow read: if signedIn() && myProfile();
+      allow create: if cr() && request.resource.data.uploadedBy == request.auth.uid;
+      allow update, delete: if admin() || cr();
+    }
+    match /notices/{noticeId} {
+      allow read: if signedIn() && myProfile();
+      allow create, update, delete: if admin();
+    }
+  }
+}
