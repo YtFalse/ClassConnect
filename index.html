@@ -5,6 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CampusMate | Student Portal</title>
  <link rel="manifest" href="./manifest.json">
+<script>
+/* CampusMate app mode: runs ONLY inside the installed Android app. Normal website visitors are not affected. */
+(function(){try{
+var d=document.documentElement,ref=document.referrer||"",inApp=false;
+try{inApp=sessionStorage.getItem("cm_app")==="1";}catch(e){}
+if(!inApp&&(ref.indexOf("android-app://")===0||(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches)))){inApp=true;try{sessionStorage.setItem("cm_app","1");}catch(e){}}
+if(!inApp)return;
+d.classList.add("in-app");
+var vp=document.querySelector('meta[name="viewport"]');
+if(vp)vp.setAttribute("content","width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no");
+var shown=false;try{shown=sessionStorage.getItem("cm_splash")==="1";}catch(e){}
+if(shown)return;
+try{sessionStorage.setItem("cm_splash","1");}catch(e){}
+d.classList.add("cm-splash");
+var t0=Date.now(),done=false;
+function hide(){if(done)return;done=true;var wait=Math.max(0,1100-(Date.now()-t0));setTimeout(function(){d.classList.add("cm-out");setTimeout(function(){d.classList.remove("cm-splash","cm-out");},450);},wait);}
+window.cmHide=hide;
+setTimeout(hide,5000);
+}catch(e){}})();
+</script>
 <style>
 :root{--red:#e94b62;--deep:#bd263f;--pink:#fff0f2;--soft:#ffdce2;--green:#239b62;--ink:#28252a;--muted:#777}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#fff 0%,#fff3f4 100%);color:var(--ink)}
@@ -28,6 +48,32 @@ table{width:100%;border-collapse:collapse;margin-top:12px;background:white}th,td
 .small{font-size:12px}.danger{background:#555}.danger:hover{background:#222}
 footer{text-align:center;color:#999;font-size:12px;padding:30px}
 @media(max-width:600px){header{padding:13px}main{margin:18px auto}.panel,.card{padding:15px}th,td{padding:7px;font-size:12px}}
+
+/* ===== App mode only (html.in-app is set by the script above, only inside the Android app) ===== */
+html.in-app,html.in-app body{overscroll-behavior-y:none}
+html.in-app *{-webkit-tap-highlight-color:transparent}
+html.in-app body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+html.in-app input,html.in-app textarea,html.in-app select{-webkit-user-select:text;user-select:text}
+html.in-app footer{display:none}
+html.in-app button{transition:transform .12s ease,background .2s ease}
+html.in-app button:active{transform:scale(.96)}
+html.in-app main{animation:cmfade .35s ease both}
+@keyframes cmfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Loading screen (app only, once per launch) */
+html.cm-splash{overflow:hidden}
+html.cm-splash::before{content:"CampusMate";position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding-bottom:70px;background:linear-gradient(135deg,#e94b62 0%,#bd263f 100%);color:#fff;font:800 34px Arial,Helvetica,sans-serif;letter-spacing:.5px;animation:cmpop .6s ease backwards,cmglow 1.6s ease-in-out .6s infinite}
+html.cm-splash::after{content:"";position:fixed;left:50%;top:50%;width:120px;height:4px;margin:34px 0 0 -60px;border-radius:4px;z-index:100000;background:linear-gradient(90deg,rgba(255,255,255,.25) 0%,#fff 50%,rgba(255,255,255,.25) 100%);background-size:200% 100%;animation:cmbar 1.1s linear infinite}
+html.cm-splash.cm-out::before,html.cm-splash.cm-out::after{opacity:0;transition:opacity .4s ease}
+@keyframes cmspin{to{transform:rotate(360deg)}}
+@keyframes cmpop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes cmglow{0%,100%{text-shadow:0 0 0 rgba(255,255,255,0)}50%{text-shadow:0 0 22px rgba(255,255,255,.55)}}
+@keyframes cmbar{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes cmpulse{50%{opacity:.45}}
+/* In-app tab loader (website visitors just see the plain "Loading…" text) */
+.cm-load i{display:none}
+html.in-app .cm-load{display:flex;align-items:center;justify-content:center;gap:10px;padding:34px 0;color:var(--muted);font-size:14px}
+html.in-app .cm-load i{display:block;width:20px;height:20px;border:3px solid var(--soft);border-top-color:var(--red);border-radius:50%;animation:cmspin .8s linear infinite}
+html.in-app .cm-load span{animation:cmpulse 1.2s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -54,7 +100,6 @@ footer{text-align:center;color:#999;font-size:12px;padding:30px}
 </form>
 <p id="authMessage" class="muted"></p>
 </section>
-
 <section id="appView" class="hidden">
 <div class="panel">
 <h2 id="welcome">Dashboard</h2><p id="roleLine" class="muted"></p>
@@ -83,8 +128,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;",
 function localDate(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function slug(s){return String(s||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
 function pct(p,a){let n=p+a;return n?Math.round(p/n*100):0;}
-function showAuth(){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("headerActions").innerHTML="";}
-function showApp(){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("headerActions").innerHTML='<button class="secondary" id="logoutBtn">Logout</button>';$("logoutBtn").onclick=()=>auth.signOut();}
+function showAuth(){$("authView").classList.remove("hidden");$("appView").classList.add("hidden");$("headerActions").innerHTML="";window.cmHide&&window.cmHide();}
+function showApp(){$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("headerActions").innerHTML='<button class="secondary" id="logoutBtn">Logout</button>';$("logoutBtn").onclick=()=>auth.signOut();window.cmHide&&window.cmHide();}
 $("loginTab").onclick=()=>{$("loginForm").classList.remove("hidden");$("requestForm").classList.add("hidden");msg("");};
 $("requestTab").onclick=()=>{$("requestForm").classList.remove("hidden");$("loginForm").classList.add("hidden");msg("");};
 $("reqRole").onchange=function(){let t=this.value==="teacher";$("reqBranch").disabled=t;$("reqRoll").disabled=t;$("reqSubjectWrap").classList.toggle("hidden",!t);$("reqBranchWrap").classList.toggle("hidden",t);$("reqRollWrap").classList.toggle("hidden",t);};
@@ -94,7 +139,7 @@ $("requestForm").onsubmit=async e=>{e.preventDefault();if(!configured)return msg
 if(configured)auth.onAuthStateChanged(async user=>{currentUser=user;if(!user){currentProfile=null;showAuth();return;}try{let snap=await db.collection("users").doc(user.uid).get();if(!snap.exists){await auth.signOut();showAuth();msg("Your access request is pending or has not been approved.");return;}currentProfile=snap.data();if(currentProfile.status!=="active"){await auth.signOut();showAuth();msg("Your account is inactive or removed. Contact Admin.");return;}showApp();renderDashboard();}catch(err){await auth.signOut();showAuth();msg("Could not load profile: "+err.message);}});
 function nav(items){$("nav").innerHTML=items.map(x=>'<button data-tab="'+x[0]+'" class="'+(x[0]===currentTab?"active":"")+'">'+x[1]+'</button>').join("");Array.from($("nav").querySelectorAll("button")).forEach(b=>b.onclick=()=>{currentTab=b.dataset.tab;nav(items);renderTab();});}
 function renderDashboard(){let role=currentProfile.role;$("welcome").textContent=role==="admin"?"Hello Admin":"Welcome, "+(currentProfile.name||"User");$("roleLine").textContent="Role: "+role+(currentProfile.branch?" • "+currentProfile.branch:"")+(role==="teacher"&&currentProfile.subject?" • Subject: "+currentProfile.subject:"");let items=role==="admin"?[["requests","Access Requests"],["students","Manage Users / CR"],["branchAttendance","Branch Attendance"],["teachers","Teachers"],["notices","Notices"]]:role==="teacher"?[["attendance","My Subject Attendance"],["assignment","Assignments"],["practical","Practical"],["notices","Notices"]]:[["attendance","My Attendance"],["assignments","My Assignments"],["notes","Subject Notes"],["notices","Notices"]];if((role==="student"&&currentProfile.isCR===true)||role==="cr")items.push(["crUpload","Upload Notes"]);nav(items);currentTab=items[0][0];renderTab();}
-async function renderTab(){let c=$("content");c.innerHTML="Loading…";try{if(currentProfile.role==="admin")return await adminTab(currentTab,c);if(currentProfile.role==="teacher")return await teacherTab(currentTab,c);if(((currentProfile.role==="student"&&currentProfile.isCR===true)||currentProfile.role==="cr")&&currentTab==="crUpload")return crTab(c);return await studentTab(currentTab,c);}catch(e){c.innerHTML='<p class="muted">Error: '+esc(e.message)+'</p>';}}
+async function renderTab(){let c=$("content");c.innerHTML='<div class="cm-load"><i></i><span>Loading…</span></div>';try{if(currentProfile.role==="admin")return await adminTab(currentTab,c);if(currentProfile.role==="teacher")return await teacherTab(currentTab,c);if(((currentProfile.role==="student"&&currentProfile.isCR===true)||currentProfile.role==="cr")&&currentTab==="crUpload")return crTab(c);return await studentTab(currentTab,c);}catch(e){c.innerHTML='<p class="muted">Error: '+esc(e.message)+'</p>';}}
 async function getAttendance(){let s=await db.collection("attendance").get();return s.docs.map(d=>({id:d.id,...d.data()}));}
 function statsFor(records,uid){let r=records.filter(x=>x.studentId===uid),p=r.filter(x=>x.status==="present").length,a=r.filter(x=>x.status==="absent").length;return {present:p,absent:a,total:p+a,percent:pct(p,a)};}
 async function adminTab(tab,c){
