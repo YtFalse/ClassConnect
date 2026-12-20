@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CampusMate | Student Portal</title>
  <link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <script>
 /* CampusMate app mode: runs ONLY inside the installed Android app. Normal website visitors are not affected. */
 (function(){try{
@@ -20,7 +23,7 @@ if(shown)return;
 try{sessionStorage.setItem("cm_splash","1");}catch(e){}
 d.classList.add("cm-splash");
 var t0=Date.now(),done=false;
-function hide(){if(done)return;done=true;var wait=Math.max(0,1100-(Date.now()-t0));setTimeout(function(){d.classList.add("cm-out");setTimeout(function(){d.classList.remove("cm-splash","cm-out");},450);},wait);}
+function hide(){if(done)return;done=true;var wait=Math.max(0,600-(Date.now()-t0));setTimeout(function(){d.classList.add("cm-out");setTimeout(function(){d.classList.remove("cm-splash","cm-out");},450);},wait);}
 window.cmHide=hide;
 setTimeout(hide,5000);
 }catch(e){}})();
@@ -112,7 +115,6 @@ html.in-app .cm-load span{animation:cmpulse 1.2s ease-in-out infinite}
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 <script>
 /* CampusMate Phase 1 — Firebase client */
 var firebaseConfig={apiKey:"AIzaSyDZaK0RPOyjkCsxcEvYD_Afb0rnl03bdy8",authDomain:"classconnect-3656a.firebaseapp.com",projectId:"classconnect-3656a",storageBucket:"classconnect-3656a.firebasestorage.app",messagingSenderId:"809448433529",appId:"1:809448433529:web:d62e71f29171c1958db1a8",measurementId:"G-ZRQET6TFNQ"};
@@ -120,7 +122,9 @@ var configured=!!firebaseConfig.apiKey&&firebaseConfig.projectId==="classconnect
 const SMS_WORKER_URL = "https://old-silence-c9ce.kartikjalke1-adb.workers.dev/";
 const SMS_TEST_MODE = true; // Sends at most one consented test SMS per attendance save.
 var auth,db,storage,currentUser=null,currentProfile=null,currentTab="";
-if(configured){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();storage=firebase.storage();}
+if(configured){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();}
+/* Storage library is loaded only when a CR uploads a PDF (faster app start) */
+function loadStorage(){return new Promise(function(res,rej){if(storage)return res(storage);if(firebase.storage){storage=firebase.storage();return res(storage);}var s=document.createElement("script");s.src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js";s.onload=function(){storage=firebase.storage();res(storage);};s.onerror=function(){rej(new Error("Could not load the storage library."));};document.head.appendChild(s);});}
 var $=id=>document.getElementById(id);
 var branches=["Electronics & Computer","Computer","Data Science","AIML","Mechanical","Electrical"];
 function msg(t){$("authMessage").textContent=t;}
@@ -172,8 +176,8 @@ async function studentTab(tab,c){if(tab==="attendance"){let s=await db.collectio
  }else if(tab==="assignments"){let s=await db.collection("assignments").where("studentId","==",currentUser.uid).get(),vals={};s.forEach(d=>vals[d.data().item]=d.data().completed);let p=await db.collection("practicals").doc(currentUser.uid+"_1").get();c.innerHTML='<h3>My Assignments</h3><p>Completed: '+Object.values(vals).filter(Boolean).length+' / 5</p>'+[1,2,3,4,5].map(i=>'<div class="notice">Assignment '+i+' — '+(vals[i]?'<span class="present">Completed</span>':'<span class="absent">Pending</span>')+'</div>').join("")+'<h3>Practical</h3><div class="notice">'+(p.exists&&p.data().completed?"Completed":"Pending")+'</div>';
  }else if(tab==="notes"){let s=await db.collection("notes").where("branch","==",currentProfile.branch).get();c.innerHTML='<h3>Subject Notes</h3>'+(s.empty?"No notes uploaded yet.":s.docs.map(d=>'<div class="notice"><b>'+esc(d.data().subject)+'</b><p>'+esc(d.data().title)+'</p><a target="_blank" rel="noopener" href="'+esc(d.data().url)+'">Open PDF</a></div>').join(""));
  }else if(tab==="notices"){let s=await db.collection("notices").orderBy("createdAt","desc").get();c.innerHTML='<h3>Notices</h3>'+(s.empty?"No notices yet.":s.docs.map(d=>'<div class="notice"><b>'+esc(d.data().title)+'</b><p>'+esc(d.data().text)+'</p></div>').join(""));}}
-function crTab(c){c.innerHTML='<h3>Upload Subject Notes (PDF)</h3><label>Subject</label><input id="noteSubject" required><label>Title</label><input id="noteTitle" required><label>Select PDF file</label><input id="noteFile" type="file" accept="application/pdf,.pdf"><p class="muted">PDF only, maximum 10 MB. Upload requires Firebase Storage to be enabled on the project.</p><button onclick="uploadNote()">Upload PDF</button><p id="noteMsg" class="muted"></p>';}
-window.uploadNote=async()=>{let subject=$("noteSubject").value.trim(),title=$("noteTitle").value.trim(),file=$("noteFile").files[0];if(!subject||!title||!file)return $("noteMsg").textContent="Enter subject, title and choose a PDF.";if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))return $("noteMsg").textContent="Only PDF files are allowed.";if(file.size>10*1024*1024)return $("noteMsg").textContent="PDF must be 10 MB or smaller.";let path="notes/"+currentProfile.branch+"/"+currentUser.uid+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");try{$("noteMsg").textContent="Uploading…";let ref=storage.ref().child(path);await ref.put(file,{contentType:"application/pdf"});let url=await ref.getDownloadURL();await db.collection("notes").add({subject,title,url,storagePath:path,fileName:file.name,branch:currentProfile.branch,uploadedBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("noteMsg").textContent="PDF uploaded successfully.";$("noteSubject").value="";$("noteTitle").value="";$("noteFile").value="";}catch(e){$("noteMsg").textContent="Upload failed: "+e.message;}};
+function crTab(c){c.innerHTML='<h3>Upload Subject Notes (PDF)</h3><label>Subject</label><input id="noteSubject" required><label>Title</label><input id="noteTitle" required><label>Select PDF file</label><input id="noteFile" type="file" accept="application/pdf,.pdf"><label>Or paste a PDF link (e.g. Google Drive, "Anyone with the link")</label><input id="noteLink" type="url" placeholder="https://drive.google.com/..."><p class="muted">File upload: PDF only, maximum 10 MB, and needs Firebase Storage enabled. Link: no Storage needed.</p><button onclick="uploadNote()">Upload PDF</button><p id="noteMsg" class="muted"></p>';}
+window.uploadNote=async()=>{let subject=$("noteSubject").value.trim(),title=$("noteTitle").value.trim(),file=$("noteFile").files[0],link=($("noteLink").value||"").trim();if(subject&&title&&link&&!file){if(!/^https:\/\/\S+$/i.test(link))return $("noteMsg").textContent="Link must start with https://";try{await db.collection("notes").add({subject,title,url:link,fileName:"",branch:currentProfile.branch,uploadedBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("noteMsg").textContent="Note link saved.";$("noteSubject").value="";$("noteTitle").value="";$("noteLink").value="";}catch(e){$("noteMsg").textContent="Save failed: "+e.message;}return;}if(!subject||!title||!file)return $("noteMsg").textContent="Enter subject, title and choose a PDF (or paste a link).";if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))return $("noteMsg").textContent="Only PDF files are allowed.";if(file.size>10*1024*1024)return $("noteMsg").textContent="PDF must be 10 MB or smaller.";let path="notes/"+currentProfile.branch+"/"+currentUser.uid+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");try{$("noteMsg").textContent="Uploading…";await loadStorage();let ref=storage.ref().child(path);await ref.put(file,{contentType:"application/pdf"});let url=await ref.getDownloadURL();await db.collection("notes").add({subject,title,url,storagePath:path,fileName:file.name,branch:currentProfile.branch,uploadedBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("noteMsg").textContent="PDF uploaded successfully.";$("noteSubject").value="";$("noteTitle").value="";$("noteFile").value="";}catch(e){$("noteMsg").textContent="Upload failed: "+e.message;}};
 
 </script>
 </body>
