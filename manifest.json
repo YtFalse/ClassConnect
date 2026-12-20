@@ -11,6 +11,20 @@
   "id": "/ClassConnect/",
   "description": "CampusMate is a college management app for attendance tracking, assignments, practicals, notices and study notes.",
   "lang": "en",
+  "icons": [
+  {
+    "src": "./CampusMate_App_Icon_192.png",
+    "sizes": "192x192",
+    "type": "image/png",
+    "purpose": "any"
+  },
+  {
+    "src": "./CampusMate_App_Icon_512.png",
+    "sizes": "512x512",
+    "type": "image/png",
+    "purpose": "any"
+  }
+],
   "categories": [
     "education"
   ]
