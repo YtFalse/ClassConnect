@@ -3,17 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CampusMate | Student & Campus Portal</title>
+<title>CampusMate | Student Portal</title>
 <link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://www.gstatic.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
-
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
-/* CampusMate App Mode - Runs only inside the installed Android app */
+/* CampusMate app mode: runs ONLY inside the installed Android app. Normal website visitors are not affected. */
 (function(){try{
 var d=document.documentElement,ref=document.referrer||"",inApp=false;
 try{inApp=sessionStorage.getItem("cm_app")==="1";}catch(e){}
@@ -32,1527 +31,279 @@ window.cmHide=hide;
 setTimeout(hide,5000);
 }catch(e){}})();
 </script>
-
 <style>
-:root {
-  --primary: #e11d48;
-  --primary-hover: #be123c;
-  --primary-deep: #881337;
-  --primary-soft: #ffe4e6;
-  --primary-subtle: #fff1f2;
-  --ink-dark: #0f172a;
-  --ink-medium: #334155;
-  --ink-muted: #64748b;
-  --surface: rgba(255, 255, 255, 0.88);
-  --surface-solid: #ffffff;
-  --border: rgba(226, 232, 240, 0.8);
-  --border-focus: #fda4af;
-  --green: #10b981;
-  --green-soft: #d1fae5;
-  --amber: #f59e0b;
-  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 12px 24px -4px rgba(225, 29, 72, 0.08), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
-  --shadow-3d: 0 20px 35px -5px rgba(225, 29, 72, 0.12), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-  --radius-lg: 20px;
-  --radius-md: 14px;
-  --radius-sm: 10px;
+/* ============ Design tokens ============ */
+:root{
+  --brand1:#6c5ce7; --brand2:#a55eea; --brand3:#ff6b81;
+  --grad:linear-gradient(135deg,var(--brand1) 0%,var(--brand2) 55%,var(--brand3) 100%);
+  --bg:#f3f4fb; --panel:#ffffff; --ink:#211f33; --muted:#6f6d85; --line:#e9e7f4;
+  --soft:#efecfd; --pink:#fdeef1; --green:#1f9d5f; --red:#e5484d; --deep:#b03a5b;
+  --day:#f1f0f9; --dayp:#dcf3e6; --daya:#fde3e6;
+  --shadow:0 12px 34px rgba(76,63,180,.12);
+  --shadow-lg:0 24px 60px rgba(76,63,180,.20);
+  --radius:18px;
 }
-
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  background: linear-gradient(135deg, #f8fafc 0%, #fff1f2 50%, #fef2f2 100%);
-  color: var(--ink-dark);
-  min-height: 100vh;
-  overflow-x: hidden;
-  position: relative;
+html[data-theme="dark"]{
+  --bg:#0b0d1a; --panel:rgba(255,255,255,.055); --ink:#f1f0fb; --muted:#a3a1c0; --line:rgba(255,255,255,.10);
+  --soft:rgba(124,108,255,.16); --pink:rgba(255,107,129,.13);
+  --day:rgba(255,255,255,.06); --dayp:rgba(31,157,95,.22); --daya:rgba(229,72,77,.20);
+  --shadow:0 14px 40px rgba(0,0,0,.5); --shadow-lg:0 28px 70px rgba(0,0,0,.65);
 }
-
-/* 3D Ambient Background Glows */
-body::before, body::after {
-  content: "";
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(90px);
-  z-index: -1;
-  pointer-events: none;
-  animation: orbFloat 14s ease-in-out infinite alternate;
-}
-body::before {
-  width: 450px;
-  height: 450px;
-  background: radial-gradient(circle, rgba(244, 63, 94, 0.22) 0%, rgba(254, 205, 211, 0) 70%);
-  top: -100px;
-  right: -80px;
-}
-body::after {
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(251, 113, 133, 0.18) 0%, rgba(254, 226, 226, 0) 70%);
-  bottom: -150px;
-  left: -120px;
-  animation-delay: -7s;
-}
-
-@keyframes orbFloat {
-  0% { transform: translateY(0px) rotate(0deg) scale(1); }
-  50% { transform: translateY(40px) rotate(180deg) scale(1.1); }
-  100% { transform: translateY(-30px) rotate(360deg) scale(0.95); }
-}
-
-header {
-  background: var(--surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border);
-  padding: 16px 6%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  box-shadow: var(--shadow-sm);
-}
-
-.brand {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--primary);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  letter-spacing: -0.5px;
-}
-.brand span {
-  color: var(--ink-muted);
-  font-weight: 500;
-  font-size: 15px;
-}
-
-main {
-  max-width: 1140px;
-  margin: 32px auto;
-  padding: 0 20px;
-}
-
-/* 3D Glass Cards */
-.panel, .card {
-  background: var(--surface);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: var(--radius-lg);
-  padding: 26px;
-  box-shadow: var(--shadow-3d);
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
-}
-
-.auth {
-  max-width: 460px;
-  margin: 40px auto;
-  position: relative;
-}
-
-/* Inputs & Form Elements */
-label {
-  display: block;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink-medium);
-  margin-bottom: 5px;
-  margin-top: 14px;
-}
-
-input, select, textarea {
-  width: 100%;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  font: inherit;
-  font-size: 14px;
-  background: #ffffff;
-  color: var(--ink-dark);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
-  transition: all 0.2s ease;
-}
-input:focus, select:focus, textarea:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15);
-}
-
-/* Buttons with 3D Depth */
-button {
-  border: 0;
-  border-radius: var(--radius-md);
-  padding: 12px 20px;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
-  color: white;
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.25), 0 2px 4px rgba(0, 0, 0, 0.05);
-  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(225, 29, 72, 0.35);
-}
-button:active {
-  transform: translateY(0);
-}
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-
-button.secondary {
-  background: #ffffff;
-  color: var(--primary);
-  border: 1px solid var(--primary-soft);
-  box-shadow: var(--shadow-sm);
-}
-button.secondary:hover {
-  background: var(--primary-subtle);
-  border-color: var(--primary);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
-}
-
-button.danger {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
-}
-button.danger:hover {
-  background: #b91c1c;
-  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35);
-}
-
-button.success {
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
-}
-
-/* Tab Navigation */
-.tabs {
-  display: flex;
-  gap: 8px;
-  background: var(--primary-subtle);
-  padding: 6px;
-  border-radius: var(--radius-md);
-  margin-bottom: 20px;
-}
-.tabs button {
-  flex: 1;
-  background: transparent;
-  color: var(--ink-medium);
-  box-shadow: none;
-}
-.tabs button.active, .tabs button:not(.secondary) {
-  background: var(--surface-solid);
-  color: var(--primary);
-  box-shadow: var(--shadow-sm);
-}
-
-nav {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 22px 0;
-}
-nav button {
-  background: var(--surface-solid);
-  color: var(--ink-medium);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  padding: 10px 18px;
-  border-radius: 30px;
-}
-nav button.active {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
-  color: #fff;
-  border-color: transparent;
-  box-shadow: 0 6px 16px rgba(225, 29, 72, 0.3);
-}
-
-/* Typography & Layout */
-h1, h2, h3 { margin-top: 0; font-weight: 800; letter-spacing: -0.5px; }
-h2 { color: var(--primary); font-size: 24px; }
-h3 { font-size: 18px; color: var(--ink-dark); margin-bottom: 12px; }
-.muted { color: var(--ink-muted); font-size: 14px; line-height: 1.5; }
-.hidden { display: none !important; }
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 18px;
-}
-
-.toolbar {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 16px 0;
-  align-items: center;
-}
-
-/* Badges & Stats */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 20px;
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 700;
-}
-.badge.cr {
-  background: #fef3c7;
-  color: #b45309;
-}
-
-.stat-card {
-  background: linear-gradient(135deg, #ffffff 0%, #fff1f2 100%);
-  border: 1px solid var(--primary-soft);
-  border-radius: var(--radius-md);
-  padding: 20px;
-  text-align: center;
-  box-shadow: var(--shadow-sm);
-}
-.stat {
-  font-size: 32px;
-  font-weight: 800;
-  color: var(--primary);
-  letter-spacing: -1px;
-}
-
-/* Tables */
-.table-wrap {
-  overflow-x: auto;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: #fff;
-  box-shadow: var(--shadow-sm);
-  margin-top: 14px;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-th, td {
-  padding: 13px 16px;
-  text-align: left;
-  font-size: 14px;
-}
-th {
-  background: #fff5f6;
-  color: var(--primary-deep);
-  font-weight: 700;
-  border-bottom: 1px solid #fecdd3;
-}
-td {
-  border-bottom: 1px solid #f1f5f9;
-}
-tr:last-child td {
-  border-bottom: none;
-}
-tr:hover td {
-  background: #fafafa;
-}
-
-.present { color: var(--green); font-weight: 700; }
-.absent { color: var(--primary); font-weight: 700; }
-
-/* Calendar */
-.calendar {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 8px;
-  margin-top: 14px;
-}
-.day {
-  padding: 12px 4px;
-  text-align: center;
-  border-radius: var(--radius-sm);
-  background: #f8fafc;
-  border: 1px solid #f1f5f9;
-  font-size: 13px;
-  font-weight: 600;
-  transition: transform 0.2s ease;
-}
-.day:hover { transform: scale(1.05); }
-.day.p {
-  background: #ecfdf5;
-  color: #047857;
-  border-color: #a7f3d0;
-}
-.day.a {
-  background: #fff1f2;
-  color: #be123c;
-  border-color: #fecdd3;
-}
-
-.notice {
-  padding: 16px 20px;
-  background: #ffffff;
-  border: 1px solid #fce7f3;
-  border-left: 4px solid var(--primary);
-  border-radius: var(--radius-md);
-  margin: 12px 0;
-  box-shadow: var(--shadow-sm);
-}
-
-.checks {
-  display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-.checks label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  font-weight: 600;
-  cursor: pointer;
-}
-.checks input {
-  width: auto;
-  margin: 0;
-  cursor: pointer;
-}
-
-/* Separate CR Upload Cards */
-.upload-box {
-  background: #ffffff;
-  border: 1px solid #fecdd3;
-  border-radius: var(--radius-md);
-  padding: 22px;
-  box-shadow: var(--shadow-sm);
-  position: relative;
-  overflow: hidden;
-}
-.upload-box::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--primary) 0%, #fb7185 100%);
-}
-
-.status-msg {
-  font-size: 13px;
-  font-weight: 600;
-  margin-top: 10px;
-}
-.status-msg.success { color: var(--green); }
-.status-msg.error { color: #dc2626; }
-
-footer {
-  text-align: center;
-  color: var(--ink-muted);
-  font-size: 13px;
-  padding: 36px 20px;
-}
-
-/* App Mode Styles */
-html.in-app, html.in-app body { overscroll-behavior-y: none; }
-html.in-app * { -webkit-tap-highlight-color: transparent; }
-html.in-app body { -webkit-user-select: none; user-select: none; }
-html.in-app input, html.in-app textarea, html.in-app select { -webkit-user-select: text; user-select: text; }
-html.in-app footer { display: none; }
-
-/* Splash Screen */
-html.cm-splash { overflow: hidden; }
-html.cm-splash::before {
-  content: "CampusMate";
-  position: fixed;
-  top: 0; right: 0; bottom: 0; left: 0;
-  z-index: 99999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-bottom: 70px;
-  background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
-  color: #fff;
-  font: 800 36px 'Plus Jakarta Sans', Arial, sans-serif;
-  letter-spacing: -0.5px;
-}
-html.cm-splash::after {
-  content: "";
-  position: fixed;
-  left: 50%; top: 50%;
-  width: 130px; height: 4px;
-  margin: 36px 0 0 -65px;
-  border-radius: 4px;
-  z-index: 100000;
-  background: linear-gradient(90deg, rgba(255,255,255,0.2) 0%, #fff 50%, rgba(255,255,255,0.2) 100%);
-  background-size: 200% 100%;
-  animation: cmbar 1.2s linear infinite;
-}
-html.cm-splash.cm-out::before, html.cm-splash.cm-out::after { opacity: 0; transition: opacity 0.4s ease; }
-@keyframes cmbar { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-
-/* Loaders */
-.cm-load {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 45px 0;
-  color: var(--ink-muted);
-  font-weight: 600;
-}
-.cm-load i {
-  display: block;
-  width: 22px;
-  height: 22px;
-  border: 3px solid var(--primary-soft);
-  border-top-color: var(--primary);
-  border-radius: 50%;
-  animation: cmspin 0.8s linear infinite;
-}
-@keyframes cmspin { to { transform: rotate(360deg); } }
-
-@media(max-width: 640px) {
-  header { padding: 14px 18px; }
-  main { margin: 20px auto; padding: 0 14px; }
-  .panel, .card { padding: 18px; border-radius: var(--radius-md); }
-  th, td { padding: 9px 11px; font-size: 13px; }
-}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Inter',Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);transition:background .35s ease,color .35s ease;overflow-x:hidden}
+/* Floating 3D gradient orbs */
+.bg-orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg-orbs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;will-change:transform}
+html[data-theme="dark"] .bg-orbs i{opacity:.28}
+.bg-orbs i:nth-child(1){width:44vmax;height:44vmax;left:-12vmax;top:-14vmax;background:radial-gradient(circle,#8b7bff,transparent 65%);animation:orb1 22s ease-in-out infinite}
+.bg-orbs i:nth-child(2){width:38vmax;height:38vmax;right:-10vmax;top:22%;background:radial-gradient(circle,#ff8fab,transparent 65%);animation:orb2 26s ease-in-out infinite}
+.bg-orbs i:nth-child(3){width:34vmax;height:34vmax;left:24%;bottom:-16vmax;background:radial-gradient(circle,#7ce0ff,transparent 65%);animation:orb3 30s ease-in-out infinite}
+@keyframes orb1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6vmax,4vmax,0) scale(1.12)}}
+@keyframes orb2{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-5vmax,-6vmax,0) scale(1.08)}}
+@keyframes orb3{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(4vmax,-5vmax,0) scale(1.15)}}
+/* ============ Layout ============ */
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@supports not (background:color-mix(in srgb,red,blue)){header{background:var(--panel)}}
+.brand{font-family:'Sora',sans-serif;font-size:22px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.3px}
+.brand span{background:none;-webkit-text-fill-color:var(--muted);color:var(--muted);font-weight:500;font-size:14px}
+#headerActions{display:flex;gap:8px;align-items:center}
+main{max-width:1120px;margin:30px auto;padding:0 16px;position:relative}
+.panel,.card{background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.auth{max-width:470px;margin:52px auto}
+h1,h2,h3,h4{margin-top:0;font-family:'Sora',sans-serif}
+h2{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+h3{color:var(--brand1)}
+html[data-theme="dark"] h3{color:#b7aaff}
+.muted{color:var(--muted);font-size:14px}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.grid.two{grid-template-columns:1fr 1fr}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+/* ============ 3D tilt cards ============ */
+.tilt{transition:transform .18s ease,box-shadow .25s ease;will-change:transform;transform-style:preserve-3d}
+.tilt:hover{box-shadow:var(--shadow-lg)}
+.card{transition:transform .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+/* ============ Buttons (3D press) ============ */
+button{border:0;border-radius:12px;padding:11px 18px;background:var(--grad);color:#fff;font-weight:700;font-family:inherit;font-size:14px;cursor:pointer;box-shadow:0 6px 16px rgba(124,92,255,.35),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .15s ease,box-shadow .2s ease,filter .2s ease}
+button:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(124,92,255,.45),inset 0 1px 0 rgba(255,255,255,.28);filter:brightness(1.06)}
+button:active{transform:translateY(1px) scale(.97);box-shadow:0 3px 8px rgba(124,92,255,.35)}
+button.secondary{background:var(--panel);color:var(--brand1);border:1px solid var(--line);box-shadow:var(--shadow)}
+button.secondary:hover{box-shadow:var(--shadow-lg);color:var(--brand2)}
+button.danger{background:linear-gradient(135deg,#e5484d,#b03a5b);box-shadow:0 6px 16px rgba(229,72,77,.35)}
+button.danger:hover{box-shadow:0 12px 26px rgba(229,72,77,.45)}
+button.icon-btn{padding:9px 12px;font-size:15px}
+button.small-btn{padding:6px 12px;font-size:12px}
+/* ============ Forms ============ */
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin:6px 0 14px;font:inherit;background:var(--panel);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand1);box-shadow:0 0 0 4px rgba(108,92,231,.16)}
+input:disabled,select:disabled{opacity:.55}
+label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-top:4px}
+.tabs{display:flex;gap:6px;margin-bottom:20px;background:var(--soft);padding:6px;border-radius:14px}
+.tabs button{flex:1;background:transparent;color:var(--muted);box-shadow:none}
+.tabs button:hover{transform:none;box-shadow:none;color:var(--brand1)}
+.tabs button:not(.secondary){background:var(--grad);color:#fff;box-shadow:0 6px 14px rgba(124,92,255,.35)}
+.tabs button.secondary{background:transparent;color:var(--muted)}
+/* ============ Nav pills ============ */
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0;padding:6px;background:var(--soft);border-radius:16px}
+nav button{background:transparent;color:var(--muted);box-shadow:none;border-radius:11px;padding:9px 16px}
+nav button:hover{transform:translateY(-1px);color:var(--brand1);box-shadow:none}
+nav button.active{background:var(--grad);color:#fff;box-shadow:0 6px 14px rgba(124,92,255,.4)}
+/* ============ Tables ============ */
+.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;background:transparent;margin-top:0}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+th{background:var(--soft);font-family:'Sora',sans-serif;font-size:12.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--soft)}
+/* ============ Badges / status ============ */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;background:var(--grad);color:#fff;font-size:11px;font-weight:700;vertical-align:middle}
+.present{color:var(--green);font-weight:700}.absent{color:var(--red);font-weight:700}
+.stat{font-family:'Sora',sans-serif;font-size:30px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.notice{padding:14px;background:var(--pink);border:1px solid var(--line);border-radius:14px;margin:10px 0;animation:fadeUp .4s ease both}
+.notice a{color:var(--brand1);font-weight:700}
+.checks{display:flex;gap:12px;flex-wrap:wrap}
+.checks label{display:flex;align-items:center;gap:5px;margin:0;font-weight:600;color:var(--ink)}
+.checks input{width:auto;margin:0}
+/* ============ Calendar ============ */
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.day{padding:10px 2px;text-align:center;border-radius:10px;background:var(--day);font-size:12px;transition:transform .15s ease,box-shadow .15s ease}
+.day:hover{transform:scale(1.12);box-shadow:var(--shadow);z-index:2}
+.day.p{background:var(--dayp);color:var(--green);font-weight:700}
+.day.a{background:var(--daya);color:var(--red);font-weight:700}
+/* ============ Content / loader animations ============ */
+.fade-in{animation:fadeUp .45s cubic-bezier(.2,.7,.3,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cm-load{padding:34px 0;color:var(--muted);font-size:14px;text-align:center}
+.cm-load i{display:inline-block;vertical-align:middle;width:22px;height:22px;margin-right:10px;border:3px solid var(--soft);border-top-color:var(--brand1);border-radius:50%;animation:cmspin .8s linear infinite}
+html:not(.in-app) .cm-load i{display:none}
+@keyframes cmspin{to{transform:rotate(360deg)}}
+@keyframes cmpulse{50%{opacity:.45}}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:34px}
+.small{font-size:12px}
+/* ============ App mode only ============ */
+html.in-app,html.in-app body{overscroll-behavior-y:none}
+html.in-app *{-webkit-tap-highlight-color:transparent}
+html.in-app body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+html.in-app input,html.in-app textarea,html.in-app select{-webkit-user-select:text;user-select:text}
+html.in-app footer{display:none}
+html.in-app button:active{transform:scale(.95)}
+html.in-app main{animation:cmfade .35s ease both}
+@keyframes cmfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Splash (app only, once per launch) */
+html.cm-splash{overflow:hidden}
+html.cm-splash::before{content:"CampusMate";position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding-bottom:70px;background:linear-gradient(135deg,#6c5ce7 0%,#a55eea 55%,#ff6b81 100%);color:#fff;font:800 34px 'Sora',Arial,sans-serif;letter-spacing:.5px;animation:cmpop .6s ease backwards,cmglow 1.6s ease-in-out .6s infinite}
+html.cm-splash::after{content:"";position:fixed;left:50%;top:50%;width:120px;height:4px;margin:34px 0 0 -60px;border-radius:4px;z-index:100000;background:linear-gradient(90deg,rgba(255,255,255,.25) 0%,#fff 50%,rgba(255,255,255,.25) 100%);background-size:200% 100%;animation:cmbar 1.1s linear infinite}
+html.cm-splash.cm-out::before,html.cm-splash.cm-out::after{opacity:0;transition:opacity .4s ease}
+@keyframes cmpop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes cmglow{0%,100%{text-shadow:0 0 0 rgba(255,255,255,0)}50%{text-shadow:0 0 22px rgba(255,255,255,.55)}}
+@keyframes cmbar{from{background-position:200% 0}to{background-position:-200% 0}}
+/* ============ Responsive & a11y ============ */
+@media(max-width:760px){.grid.two{grid-template-columns:1fr}header{padding:12px 4%}main{margin:18px auto}.panel,.card{padding:16px}th,td{padding:8px;font-size:12.5px}.brand{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-
-<header>
-  <div class="brand">
-    CampusMate <span>| Student Portal</span>
-  </div>
-  <div id="headerActions"></div>
-</header>
-
+<div class="bg-orbs"><i></i><i></i><i></i></div>
+<header><div class="brand">CampusMate <span>| Student Portal</span></div><div id="headerActions"></div></header>
 <main>
-  <!-- Authentication Section -->
-  <section id="authView" class="auth panel">
-    <h2>Welcome to CampusMate</h2>
-    <p class="muted">Sign in with your approved account, or submit an access request.</p>
-    
-    <div class="tabs">
-      <button id="loginTab" class="active">Login</button>
-      <button id="requestTab" class="secondary">Request Access</button>
-    </div>
-
-    <form id="loginForm">
-      <label>Email Address</label>
-      <input id="loginEmail" type="email" placeholder="student@college.edu" required>
-      <label>Password</label>
-      <input id="loginPassword" type="password" placeholder="••••••••" required>
-      
-      <div style="display:flex; gap:10px; margin-top:18px;">
-        <button type="submit" style="flex:1;">Login</button>
-        <button type="button" class="secondary" id="forgotPasswordBtn">Forgot Password?</button>
-      </div>
-    </form>
-
-    <form id="requestForm" class="hidden">
-      <label>Full Name</label>
-      <input id="reqName" placeholder="e.g. John Doe" required>
-      <label>Email Address</label>
-      <input id="reqEmail" type="email" placeholder="e.g. john@college.edu" required>
-      <label>Password (min 6 characters)</label>
-      <input id="reqPassword" type="password" minlength="6" placeholder="Create a password" required>
-      <label>Requested Role</label>
-      <select id="reqRole">
-        <option value="student">Student</option>
-        <option value="teacher">Teacher</option>
-      </select>
-
-      <div id="reqBranchWrap">
-        <label>Branch (Students)</label>
-        <select id="reqBranch">
-          <option>Electronics & Computer</option>
-          <option>Computer</option>
-          <option>Data Science</option>
-          <option>AIML</option>
-          <option>Mechanical</option>
-          <option>Electrical</option>
-        </select>
-      </div>
-
-      <div id="reqRollWrap">
-        <label>Roll Number (Students)</label>
-        <input id="reqRoll" placeholder="e.g. 12">
-      </div>
-
-      <div id="reqSubjectWrap" class="hidden">
-        <label>Write Your Subject Name</label>
-        <input id="reqSubject" placeholder="e.g. Engineering Mathematics">
-      </div>
-
-      <button type="submit" style="width:100%; margin-top:18px;">Send Access Request</button>
-    </form>
-
-    <p id="authMessage" class="status-msg error"></p>
-  </section>
-
-  <!-- App Main Dashboard Section -->
-  <section id="appView" class="hidden">
-    <div class="panel">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
-        <div>
-          <h2 id="welcome" style="margin-bottom:4px;">Dashboard</h2>
-          <p id="roleLine" class="muted" style="margin:0;"></p>
-        </div>
-      </div>
-
-      <nav id="nav"></nav>
-      <div id="content"></div>
-    </div>
-  </section>
+<section id="authView" class="auth panel tilt">
+<h2>Welcome to CampusMate</h2>
+<p class="muted">Sign in after your account has been approved, or request student / teacher access. Password reset is available if you forget your password.</p>
+<div class="tabs"><button id="loginTab">Login</button><button class="secondary" id="requestTab">Request Access</button></div>
+<form id="loginForm">
+<label>Email</label><input id="loginEmail" type="email" required>
+<label>Password</label><input id="loginPassword" type="password" required>
+<div class="toolbar" style="margin:4px 0 0"><button type="submit">Login</button><button type="button" class="secondary" id="forgotPasswordBtn">Forgot Password?</button></div>
+</form>
+<form id="requestForm" class="hidden">
+<label>Full name</label><input id="reqName" required>
+<label>Email</label><input id="reqEmail" type="email" required>
+<label>Password</label><input id="reqPassword" type="password" minlength="6" required>
+<label>Requested role</label><select id="reqRole"><option value="student">Student</option><option value="teacher">Teacher</option></select>
+<div id="reqBranchWrap"><label>Branch (students only)</label><select id="reqBranch"><option>Electronics &amp; Computer</option><option>Computer</option><option>Data Science</option><option>AIML</option><option>Mechanical</option><option>Electrical</option></select></div>
+<div id="reqRollWrap"><label>Roll number (students only)</label><input id="reqRoll" placeholder="e.g. 12"></div>
+<div id="reqSubjectWrap" class="hidden"><label>Write Your Subject Name</label><input id="reqSubject" placeholder="e.g. Engineering Mathematics"></div>
+<button type="submit">Send Request</button>
+</form>
+<p id="authMessage" class="muted"></p>
+</section>
+<section id="appView" class="hidden">
+<div class="panel">
+<h2 id="welcome">Dashboard</h2><p id="roleLine" class="muted"></p>
+<nav id="nav"></nav><div id="content"></div>
+</div>
+</section>
 </main>
-
-<footer>CampusMate • Student Community & Academic Portal</footer>
-
+<footer>CampusMate • Student Community Portal</footer>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-
 <script>
-/* CampusMate Firebase Client */
-var firebaseConfig = {
-  apiKey: "AIzaSyDZaK0RPOyjkCsxcEvYD_Afb0rnl03bdy8",
-  authDomain: "classconnect-3656a.firebaseapp.com",
-  projectId: "classconnect-3656a",
-  storageBucket: "classconnect-3656a.firebasestorage.app",
-  messagingSenderId: "809448433529",
-  appId: "1:809448433529:web:d62e71f29171c1958db1a8",
-  measurementId: "G-ZRQET6TFNQ"
-};
-
-var configured = !!firebaseConfig.apiKey && firebaseConfig.projectId === "classconnect-3656a";
-const SMS_WORKER_URL = "https://old-silence-c9ce.kartikjalke1-adb.workers.dev/";
-const SMS_TEST_MODE = true;
-
-var auth, db, storage, currentUser = null, currentProfile = null, currentTab = "";
-
-if (configured) {
-  firebase.initializeApp(firebaseConfig);
-  auth = firebase.auth();
-  db = firebase.firestore();
+/* CampusMate Phase 1 — Firebase client (logic unchanged; UI upgraded) */
+var firebaseConfig={apiKey:"AIzaSyDZaK0RPOyjkCsxcEvYD_Afb0rnl03bdy8",authDomain:"classconnect-3656a.firebaseapp.com",projectId:"classconnect-3656a",storageBucket:"classconnect-3656a.firebasestorage.app",messagingSenderId:"809448433529",appId:"1:809448433529:web:d62e71f29171c1958db1a8",measurementId:"G-ZRQET6TFNQ"};
+var configured=!!firebaseConfig.apiKey&&firebaseConfig.projectId==="classconnect-3656a";
+const SMS_WORKER_URL="https://old-silence-c9ce.kartikjalke1-adb.workers.dev/";
+const SMS_TEST_MODE=true;
+var auth,db,storage,currentUser=null,currentProfile=null,currentTab="";
+if(configured){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();}
+function loadStorage(){return new Promise(function(res,rej){if(storage)return res(storage);if(firebase.storage){storage=firebase.storage();return res(storage);}var s=document.createElement("script");s.src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js";s.onload=function(){storage=firebase.storage();res(storage);};s.onerror=function(){rej(new Error("Could not load the storage library."));};document.head.appendChild(s);});}
+var $=function(id){return document.getElementById(id);};
+var branches=["Electronics & Computer","Computer","Data Science","AIML","Mechanical","Electrical"];
+/* ---------- theme ---------- */
+function applyTheme(){var t="light";try{t=localStorage.getItem("cm_theme")||((window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light");}catch(e){}document.documentElement.dataset.theme=t;var tb=$("themeBtn");if(tb)tb.textContent=(t==="dark"?"☀️ Light":"🌙 Dark");}
+window.toggleTheme=function(){var t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("cm_theme",t);}catch(e){}applyTheme();};
+applyTheme();
+/* ---------- helpers ---------- */
+function msg(t){var m=$("authMessage");if(m)m.textContent=t;}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function localDate(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function slug(s){return String(s||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+function pct(p,a){var n=p+a;return n?Math.round(p/n*100):0;}
+/* ---------- 3D tilt effect ---------- */
+function initTilt(scope){((scope||document).querySelectorAll?scope.querySelectorAll(".tilt"):[]).forEach(function(el){if(el._tilt)return;el._tilt=1;el.addEventListener("mousemove",function(e){var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transition="transform .06s ease";el.style.transform="perspective(900px) rotateX("+(-y*7).toFixed(2)+"deg) rotateY("+(x*9).toFixed(2)+"deg) translateY(-3px)";});el.addEventListener("mouseleave",function(){el.style.transition="transform .3s ease";el.style.transform="";});});}
+/* ---------- header / views ---------- */
+function renderHeader(){var h='<button class="icon-btn secondary" id="themeBtn" onclick="toggleTheme()" title="Toggle theme"></button>';if(currentUser)h+='<button class="secondary" id="logoutBtn">Logout</button>';$("headerActions").innerHTML=h;var lb=$("logoutBtn");if(lb)lb.onclick=function(){auth.signOut();};applyTheme();}
+function showAuth(){currentUser=null;renderHeader();$("authView").classList.remove("hidden");$("appView").classList.add("hidden");initTilt($("authView"));window.cmHide&&window.cmHide();}
+function showApp(){renderHeader();$("authView").classList.add("hidden");$("appView").classList.remove("hidden");window.cmHide&&window.cmHide();}
+$("loginTab").onclick=function(){$("loginForm").classList.remove("hidden");$("requestForm").classList.add("hidden");msg("");};
+$("requestTab").onclick=function(){$("requestForm").classList.remove("hidden");$("loginForm").classList.add("hidden");msg("");};
+$("reqRole").onchange=function(){var t=this.value==="teacher";$("reqBranch").disabled=t;$("reqRoll").disabled=t;$("reqSubjectWrap").classList.toggle("hidden",!t);$("reqBranchWrap").classList.toggle("hidden",t);$("reqRollWrap").classList.toggle("hidden",t);};
+$("forgotPasswordBtn").onclick=async function(){if(!configured)return msg("Firebase configuration is missing.");var email=$("loginEmail").value.trim();if(!email)return msg("Enter your registered email above first.");try{await auth.sendPasswordResetEmail(email);msg("Password reset link sent. Check your inbox and spam folder.");}catch(e){msg(e.message);}};
+$("loginForm").onsubmit=async function(e){e.preventDefault();try{await auth.signInWithEmailAndPassword($("loginEmail").value.trim(),$("loginPassword").value);msg("");}catch(err){msg(err.message);}};
+$("requestForm").onsubmit=async function(e){e.preventDefault();if(!configured)return msg("Firebase configuration is missing.");var role=$("reqRole").value,email=$("reqEmail").value.trim(),password=$("reqPassword").value,subject=$("reqSubject").value.trim();if(role==="teacher"&&!subject)return msg("Enter your subject name.");try{var cred=await auth.createUserWithEmailAndPassword(email,password);var data={uid:cred.user.uid,name:$("reqName").value.trim(),email:email,requestedRole:role,branch:role==="student"?$("reqBranch").value:"",roll:role==="student"?$("reqRoll").value.trim():"",subject:role==="teacher"?subject:"",status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()};await db.collection("accessRequests").doc(cred.user.uid).set(data);await auth.signOut();msg("Request sent. Wait for admin approval.");}catch(err){msg(err.message);}};
+if(configured)auth.onAuthStateChanged(async function(user){currentUser=user;if(!user){currentProfile=null;showAuth();return;}try{var snap=await db.collection("users").doc(user.uid).get();if(!snap.exists){await auth.signOut();showAuth();msg("Your access request is pending or has not been approved.");return;}currentProfile=snap.data();if(currentProfile.status!=="active"){await auth.signOut();showAuth();msg("Your account is inactive or removed. Contact Admin.");return;}showApp();renderDashboard();}catch(err){await auth.signOut();showAuth();msg("Could not load profile: "+err.message);}});
+else{showAuth();}
+/* ---------- navigation ---------- */
+function nav(items){$("nav").innerHTML=items.map(function(x){return '<button data-tab="'+x[0]+'" class="'+(x[0]===currentTab?"active":"")+'">'+x[1]+'</button>';}).join("");Array.prototype.forEach.call($("nav").querySelectorAll("button"),function(b){b.onclick=function(){currentTab=b.dataset.tab;nav(items);renderTab();};});}
+function renderDashboard(){var role=currentProfile.role;$("welcome").textContent=role==="admin"?"Hello Admin":"Welcome, "+(currentProfile.name||"User");$("roleLine").textContent="Role: "+role+(currentProfile.branch?" • "+currentProfile.branch:"")+(role==="teacher"&&currentProfile.subject?" • Subject: "+currentProfile.subject:"");var items=role==="admin"?[["requests","Access Requests"],["students","Manage Users / CR"],["branchAttendance","Branch Attendance"],["teachers","Teachers"],["notices","Notices"]]:role==="teacher"?[["attendance","My Subject Attendance"],["assignment","Assignments"],["practical","Practical"],["notices","Notices"]]:[["attendance","My Attendance"],["assignments","My Assignments"],["notes","Subject Notes"],["notices","Notices"]];if((role==="student"&&currentProfile.isCR===true)||role==="cr")items.push(["crUpload","Upload Notes"]);nav(items);currentTab=items[0][0];renderTab();}
+async function renderTab(){var c=$("content");c.classList.remove("fade-in");c.innerHTML='<div class="cm-load"><i></i><span>Loading…</span></div>';try{if(currentProfile.role==="admin"){await adminTab(currentTab,c);}else if(currentProfile.role==="teacher"){await teacherTab(currentTab,c);}else if(((currentProfile.role==="student"&&currentProfile.isCR===true)||currentProfile.role==="cr")&&currentTab==="crUpload"){crTab(c);}else{await studentTab(currentTab,c);}void c.offsetWidth;c.classList.add("fade-in");initTilt(c);}catch(e){c.innerHTML='<p class="muted">Error: '+esc(e.message)+'</p>';}}
+async function getAttendance(){var s=await db.collection("attendance").get();return s.docs.map(function(d){return Object.assign({id:d.id},d.data());});}
+function statsFor(records,uid){var r=records.filter(function(x){return x.studentId===uid;}),p=r.filter(function(x){return x.status==="present";}).length,a=r.filter(function(x){return x.status==="absent";}).length;return{present:p,absent:a,total:p+a,percent:pct(p,a)};}
+/* ---------- ADMIN ---------- */
+async function adminTab(tab,c){
+ if(tab==="requests"){var s=await db.collection("accessRequests").where("status","==","pending").get();c.innerHTML='<h3>Pending access requests</h3>'+(s.empty?'<p class="muted">No pending requests.</p>':s.docs.map(function(d){var x=d.data();return '<div class="notice"><b>'+esc(x.name)+'</b> • '+esc(x.email)+' • '+esc(x.requestedRole)+(x.branch?' • '+esc(x.branch):'')+(x.subject?' • Subject: '+esc(x.subject):'')+'<div class="toolbar"><button onclick="approveRequest(\''+d.id+'\')">Approve</button><button class="danger" onclick="rejectRequest(\''+d.id+'\')">Reject</button></div></div>';}).join(""));}
+ else if(tab==="students"){var pr=await Promise.all([db.collection("users").get(),getAttendance()]);var us=pr[0],att=pr[1];c.innerHTML='<h3>Manage Users / Students / CR</h3><p class="muted">Remove/Restore and CR controls are Admin-only. Attendance percentage is calculated across all subject records.</p><label>Branch</label><select id="adminBranch"><option value="">All branches</option>'+branches.map(function(b){return '<option>'+esc(b)+'</option>';}).join("")+'</select><label>Show students</label><select id="userFilter"><option value="all">All Students</option><option value="75plus">75% or above</option><option value="below75">Below 75%</option><option value="removed">Removed users</option></select><div class="notice"><b>Add / Update Student &amp; Parent Numbers</b><label>Student account</label><select id="phoneStudent"><option value="">Select student</option></select><label>Student mobile number</label><input id="studentPhone" type="tel" maxlength="15" placeholder="10-digit mobile number"><label>Parent mobile number</label><input id="parentPhone" type="tel" maxlength="15" placeholder="10-digit mobile number"><label class="checks"><input type="checkbox" id="samePhone"> Same Number</label><button onclick="savePhones()">Save Numbers</button><p id="phoneMsg" class="muted"></p></div><div id="studentRows"></div>';
+  var people=[];us.forEach(function(d){var x=d.data();if(["student","cr"].indexOf(x.role)>=0||x.isCR===true)people.push(Object.assign({id:d.id},x));});
+  $("phoneStudent").innerHTML+=[].concat(people).filter(function(x){return x.role!=="teacher";}).sort(function(a,b){return (a.branch||"").localeCompare(b.branch||"")||String(a.roll||"").localeCompare(String(b.roll||""));}).map(function(x){return '<option value="'+x.id+'">'+esc(x.name)+' • '+esc(x.branch)+' • Roll '+esc(x.roll)+'</option>';}).join("");
+  function fill(){var branch=$("adminBranch").value,filter=$("userFilter").value,rows=people.filter(function(x){var st=statsFor(att,x.id);return (!branch||x.branch===branch)&&(filter==="removed"?x.status!=="active":x.status==="active")&&(filter==="all"||filter==="removed"||(filter==="75plus"?(st.total>0&&st.percent>=75):st.percent<75));});rows.sort(function(a,b){return (a.branch||"").localeCompare(b.branch||"")||String(a.roll||"").localeCompare(String(b.roll||"")););});$("studentRows").innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Name</th><th>Branch</th><th>Roll</th><th>Attendance</th><th>Status</th><th>Action</th></tr></thead><tbody>'+rows.map(function(x){var st=statsFor(att,x.id);return '<tr><td>'+esc(x.name)+(x.isCR===true?' <span class="badge">CR</span>':'')+'</td><td>'+esc(x.branch)+'</td><td>'+esc(x.roll)+'</td><td>'+st.percent+'% ('+st.present+'/'+st.total+')</td><td>'+esc(x.status||"active")+'</td><td>'+(x.status==="active"?'<button class="danger small-btn" onclick="toggleUser(\''+x.id+'\',\'removed\')">Remove</button>':'<button class="secondary small-btn" onclick="toggleUser(\''+x.id+'\',\'active\')">Restore</button>')+' '+(x.isCR===true?'<button class="secondary small-btn" onclick="removeCR(\''+x.id+'\')">Remove as CR</button>':'<button class="small-btn" onclick="makeCR(\''+x.id+'\')">Make CR</button>')+'</td></tr>';}).join("")+'</tbody></table></div>':'<p class="muted">No students match this filter.</p>';}
+  $("adminBranch").onchange=fill;$("userFilter").onchange=fill;$("phoneStudent").onchange=function(){var x=people.find(function(p){return p.id===$("phoneStudent").value;})||{};$("studentPhone").value=x.studentMobile||"";$("parentPhone").value=x.parentMobile||"";$("samePhone").checked=!!x.sameMobile;if(x.sameMobile)$("parentPhone").value=$("studentPhone").value;};$("samePhone").onchange=function(){if($("samePhone").checked)$("parentPhone").value=$("studentPhone").value;};fill();}
+ else if(tab==="branchAttendance"){var pr2=await Promise.all([db.collection("users").get(),getAttendance()]);var us2=pr2[0],att2=pr2[1];var rows=branches.map(function(b){var members=[];us2.forEach(function(d){var x=d.data();if(x.branch===b&&x.status==="active"&&(x.role==="student"||x.isCR===true))members.push(Object.assign({id:d.id},x));});var selected=att2.filter(function(a){return a.branch===b;}),p=selected.filter(function(a){return a.status==="present";}).length,a=selected.filter(function(a){return a.status==="absent";}).length;return{b:b,members:members.length,p:p,a:a,percent:pct(p,a)};});c.innerHTML='<h3>Branch-wise Overall Attendance</h3><p class="muted">Each subject lecture is counted separately. Percentage = present subject lectures ÷ all marked subject lectures.</p><div class="grid">'+rows.map(function(x){return '<div class="card tilt"><h3>'+esc(x.b)+'</h3><div class="stat">'+x.percent+'%</div><p>'+x.p+' present • '+x.a+' absent</p><p class="muted">'+x.members+' active students • '+(x.p+x.a)+' marked subject records</p></div>';}).join("")+'</div>';}
+ else if(tab==="teachers"){var s2=await db.collection("users").where("role","==","teacher").get();c.innerHTML='<h3>Teacher list</h3>'+(s2.empty?'<p class="muted">No teachers approved yet.</p>':'<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Subject name (editable)</th><th>Action</th></tr></thead><tbody>'+s2.docs.map(function(d){return '<tr><td>'+esc(d.data().name)+'</td><td>'+esc(d.data().email)+'</td><td><input id="sub_'+d.id+'" value="'+esc(d.data().subject||"")+'" placeholder="Subject name"></td><td><button class="small-btn" onclick="saveTeacherSubject(\''+d.id+'\')">Save</button></td></tr>';}).join("")+'</tbody></table></div>');}
+ else if(tab==="notices"){var s3=await db.collection("notices").orderBy("createdAt","desc").get();c.innerHTML='<h3>Upload notice</h3><label>Notice title</label><input id="noticeTitle"><label>Message</label><textarea id="noticeText" rows="4"></textarea><button onclick="postNotice()">Publish notice</button><p id="noticeMsg" class="muted"></p><h3>Published Notices</h3>'+(s3.empty?'<p class="muted">No notices yet.</p>':s3.docs.map(function(d){return '<div class="notice"><b>'+esc(d.data().title)+'</b><p>'+esc(d.data().text)+'</p><button class="danger small-btn" onclick="deleteNotice(\''+d.id+'\')">Delete Notice</button></div>';}).join(""));}
 }
-
-function loadStorage() {
-  return new Promise(function(res, rej) {
-    if (storage) return res(storage);
-    if (firebase.storage) {
-      storage = firebase.storage();
-      return res(storage);
-    }
-    var s = document.createElement("script");
-    s.src = "https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js";
-    s.onload = function() { storage = firebase.storage(); res(storage); };
-    s.onerror = function() { rej(new Error("Could not load Firebase Storage library. Check network.")); };
-    document.head.appendChild(s);
-  });
+window.savePhones=async function(){var id=$("phoneStudent").value;if(!id)return $("phoneMsg").textContent="Select a student.";var sp=$("studentPhone").value.replace(/\D/g,""),same=$("samePhone").checked,pp=same?sp:$("parentPhone").value.replace(/\D/g,"");if(!/^\d{10}$/.test(sp)||!/^\d{10}$/.test(pp))return $("phoneMsg").textContent="Enter valid 10-digit Indian mobile numbers.";try{await db.collection("users").doc(id).update({studentMobile:sp,parentMobile:pp,sameMobile:same,phoneUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});$("phoneMsg").textContent="Numbers saved.";}catch(e){$("phoneMsg").textContent="Save failed: "+e.message;}};
+window.approveRequest=async function(id){var d=await db.collection("accessRequests").doc(id).get();if(!d.exists)return;var x=d.data(),profile={uid:id,name:x.name,email:x.email,role:x.requestedRole,branch:x.branch||"",roll:x.roll||"",subject:x.subject||"",status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()};await db.collection("users").doc(id).set(profile);await db.collection("accessRequests").doc(id).update({status:"approved"});renderTab();};
+window.rejectRequest=async function(id){await db.collection("accessRequests").doc(id).update({status:"rejected"});renderTab();};
+window.saveTeacherSubject=async function(id){var subject=$("sub_"+id).value.trim();if(!subject)return alert("Enter subject name.");try{await db.collection("users").doc(id).update({subject:subject});alert("Teacher subject updated.");}catch(e){alert("Could not update subject: "+e.message);}};
+window.makeCR=async function(id){try{await db.collection("users").doc(id).update({role:"student",isCR:true});alert("CR access enabled.");renderTab();}catch(e){alert("Could not make CR: "+e.message);}};
+window.removeCR=async function(id){if(!confirm("Remove this user as CR? They remain a normal student."))return;try{await db.collection("users").doc(id).update({role:"student",isCR:false});renderTab();}catch(e){alert("Could not remove CR: "+e.message);}};
+window.toggleUser=async function(id,status){try{await db.collection("users").doc(id).update({status:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});renderTab();}catch(e){alert("Could not update user: "+e.message);}};
+window.postNotice=async function(){try{var title=$("noticeTitle").value.trim(),textValue=$("noticeText").value.trim();if(!title||!textValue)return $("noticeMsg").textContent="Enter notice title and message.";await db.collection("notices").add({title:title,text:textValue,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});renderTab();}catch(e){$("noticeMsg").textContent=e.message;}};
+window.deleteNotice=async function(id){if(!confirm("Delete this notice?"))return;try{await db.collection("notices").doc(id).delete();renderTab();}catch(e){alert(e.message);}};
+/* ---------- TEACHER ---------- */
+async function teacherTab(tab,c){
+ if(tab==="notices"){var s=await db.collection("notices").orderBy("createdAt","desc").get();c.innerHTML='<h3>College Notices</h3>'+(s.empty?'<p class="muted">No notices yet.</p>':s.docs.map(function(d){return '<div class="notice"><b>'+esc(d.data().title)+'</b><p>'+esc(d.data().text)+'</p></div>';}).join("")));return;}
+ var subject=String(currentProfile.subject||"").trim();if(!subject)return c.innerHTML='<p class="muted">Your subject is missing from your teacher profile. Contact Admin to update it.</p>';
+ if(tab==="attendance"){
+  var pr=await Promise.all([db.collection("users").where("role","==","student").get(),db.collection("users").where("role","==","cr").get(),getAttendance()]);
+  var students=[];[pr[0],pr[1]].forEach(function(us){us.forEach(function(d){var x=d.data();if(x.status==="active"&&x.branch&&!students.some(function(p){return p.id===d.id;}))students.push(Object.assign({id:d.id},x));});});
+  var att=pr[2];
+  c.innerHTML='<h3>Attendance — '+esc(subject)+'</h3><label>Branch</label><select id="tBranch">'+branches.map(function(b){return '<option>'+esc(b)+'</option>';}).join("")+'</select><label>Lecture date</label><input id="tDate" type="date" value="'+localDate()+'"><div id="teacherStats" class="notice"></div><div id="teacherRows"></div><button id="saveTeacher">Save Subject Attendance</button><p id="teacherMsg" class="muted"></p>';
+  async function fill(){var branch=$("tBranch").value,date=$("tDate").value,arr=students.filter(function(x){return x.branch===branch;}),saved=att.filter(function(x){return x.branch===branch&&x.date===date&&(x.subjectKey===slug(subject)||(!x.subjectKey&&x.subject===subject));});var map={};saved.forEach(function(x){map[x.studentId]=x.status;});var allStats=arr.map(function(x){return{x:x,st:statsFor(att,x.id)};});$("teacherStats").innerHTML='Your subject records: '+saved.length+' • Overall attendance is calculated across all subjects. Use “—” to skip a student.';$("teacherRows").innerHTML='<div class="table-wrap"><table><thead><tr><th>Student</th><th>Roll</th><th>'+esc(subject)+'</th><th>Overall</th></tr></thead><tbody>'+allStats.map(function(o){return '<tr><td>'+esc(o.x.name)+(o.x.isCR===true?' <span class="badge">CR</span>':'')+'</td><td>'+esc(o.x.roll)+'</td><td><select data-id="'+o.x.id+'"><option value="">—</option><option value="present" '+(map[o.x.id]==="present"?"selected":"")+'>Present</option><option value="absent" '+(map[o.x.id]==="absent"?"selected":"")+'>Absent</option></select></td><td>'+o.st.percent+'% ('+o.st.present+'/'+o.st.total+')</td></tr>';}).join("")+'</tbody></table></div>';}
+  $("tBranch").onchange=fill;$("tDate").onchange=fill;await fill();
+  $("saveTeacher").onclick=async function(){var date=$("tDate").value;if(!date)return alert("Select date.");var batch=db.batch(),branch=$("tBranch").value,absentIds=[];$("teacherRows").querySelectorAll("select[data-id]").forEach(function(el){if(!el.value)return;var id=el.dataset.id,docId=id+"_"+slug(subject)+"_"+date;if(el.value==="absent")absentIds.push(docId);batch.set(db.collection("attendance").doc(docId),{studentId:id,date:date,status:el.value,branch:branch,subject:subject,subjectKey:slug(subject),teacherId:currentUser.uid,markedBy:currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});});try{await batch.commit();$("teacherMsg").textContent="Subject attendance saved.";if(SMS_TEST_MODE&&absentIds.length){var ok=confirm("Attendance saved. Send ONE test SMS to the parent of the first absent student only? Ensure the parent has agreed.");if(ok){try{var token=await currentUser.getIdToken();var r=await fetch(SMS_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({attendanceId:absentIds[0]})});var data=await r.json().catch(function(){return{};});$("teacherMsg").textContent=r.ok?"Attendance saved. Test SMS queued.":"Attendance saved, but SMS failed: "+(data.error||r.status);}catch(smsError){$("teacherMsg").textContent="Attendance saved, but SMS request failed: "+smsError.message;}}}await fill();}catch(e){$("teacherMsg").textContent="Save failed: "+e.message;}};return;}
+ var pr2=await Promise.all([db.collection("users").where("role","==","student").get(),db.collection("users").where("role","==","cr").get(),db.collection("users").where("isCR","==",true).get()]);
+ var students2=[];[pr2[0],pr2[1],pr2[2]].forEach(function(s){s.forEach(function(d){var x=d.data();if(x.status==="active"&&!students2.some(function(p){return p.id===d.id;}))students2.push(Object.assign({id:d.id},x));});});
+ var branchOptions=branches.map(function(b){return '<option>'+esc(b)+'</option>';}).join("");
+ c.innerHTML='<h3>'+(tab==="assignment"?"Assignment completion":"Practical completion")+'</h3><label>Branch</label><select id="tBranch">'+branchOptions+'</select><label>Date</label><input id="tDate" type="date" value="'+localDate()+'"><div id="teacherRows"></div><button id="saveTeacher">Save changes</button><p id="teacherMsg" class="muted"></p>';
+ async function fill2(){var arr=students2.filter(function(x){return x.branch===$("tBranch").value;}),saved={},refs=[];arr.forEach(function(x){for(var n=1;n<=(tab==="assignment"?5:1);n++)refs.push({id:x.id,n:n,p:db.collection(tab==="assignment"?"assignments":"practicals").doc(x.id+"_"+n).get()});});var docs=await Promise.all(refs.map(function(r){return r.p;}));docs.forEach(function(d,i){if(d.exists)saved[refs[i].id+"_"+refs[i].n]=d.data().completed===true;});$("teacherRows").innerHTML='<div class="table-wrap"><table><thead><tr><th>Student</th><th>Roll</th><th>Completion</th></tr></thead><tbody>'+arr.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.roll)+'</td><td><div class="checks">'+Array.from({length:tab==="assignment"?5:1},function(_,i){return '<label><input type="checkbox" data-id="'+x.id+'" data-n="'+(i+1)+'" '+(saved[x.id+"_"+(i+1)]?"checked":"")+'> '+(tab==="assignment"?"A"+(i+1):"Completed")+'</label>';}).join("")+'</div></td></tr>';}).join("")+'</tbody></table></div>';}
+ $("tBranch").onchange=fill2;await fill2();
+ $("saveTeacher").onclick=async function(){var batch=db.batch();$("teacherRows").querySelectorAll('input[type="checkbox"]').forEach(function(el){batch.set(db.collection(tab==="assignment"?"assignments":"practicals").doc(el.dataset.id+"_"+el.dataset.n),{studentId:el.dataset.id,item:Number(el.dataset.n),completed:el.checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid},{merge:true});});try{await batch.commit();$("teacherMsg").textContent="Saved successfully.";}catch(e){$("teacherMsg").textContent="Save failed: "+e.message;}};
 }
-
-var $ = id => document.getElementById(id);
-var branches = ["Electronics & Computer", "Computer", "Data Science", "AIML", "Mechanical", "Electrical"];
-
-function msg(t, isError = true) {
-  let el = $("authMessage");
-  el.textContent = t;
-  el.className = isError ? "status-msg error" : "status-msg success";
+/* ---------- STUDENT ---------- */
+async function studentTab(tab,c){
+ if(tab==="attendance"){var s=await db.collection("attendance").where("studentId","==",currentUser.uid).get(),records=s.docs.map(function(d){return d.data();}),p=records.filter(function(x){return x.status==="present";}).length,a=records.filter(function(x){return x.status==="absent";}).length,total=p+a,bySubject={};records.forEach(function(x){var k=x.subject||"Unlabelled / old record";bySubject[k]=bySubject[k]||{p:0,a:0};if(x.status==="present")bySubject[k].p++;else if(x.status==="absent")bySubject[k].a++;});var dayMap={};records.forEach(function(x){(dayMap[x.date]=dayMap[x.date]||[]).push(x);});c.innerHTML='<h3>My Attendance</h3><div class="grid"><div class="card tilt"><div class="stat">'+p+'</div><p class="muted">Present lectures</p></div><div class="card tilt"><div class="stat">'+a+'</div><p class="muted">Absent lectures</p></div><div class="card tilt"><div class="stat">'+pct(p,a)+'%</div><p class="muted">Overall attendance</p></div></div><h3>Subject-wise Attendance</h3><div class="table-wrap"><table><thead><tr><th>Subject</th><th>Present</th><th>Absent</th><th>Percentage</th></tr></thead><tbody>'+Object.keys(bySubject).sort().map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+bySubject[k].p+'</td><td>'+bySubject[k].a+'</td><td>'+pct(bySubject[k].p,bySubject[k].a)+'%</td></tr>';}).join("")+'</tbody></table></div><p class="muted">Each subject lecture is counted separately. Calendar: green = all recorded lectures present; red = at least one absent lecture.</p><label>Month</label><input id="calMonth" type="month" value="'+localDate().slice(0,7)+'"><div id="calendar" class="calendar"></div>';
+  function calendar(){var v=$("calMonth").value.split("-").map(Number),y=v[0],m=v[1],first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate(),out=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(function(x){return '<div class="day"><b>'+x+'</b></div>';}).join("");for(var i=0;i<first;i++)out+='<div></div>';for(var d=1;d<=days;d++){var key=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"),arr=dayMap[key]||[],cls=arr.length?(arr.some(function(x){return x.status==="absent";})?"a":"p"):"";out+='<div class="day '+cls+'" title="'+arr.length+' subject lectures">'+d+'</div>';}$("calendar").innerHTML=out;}
+  $("calMonth").onchange=calendar;calendar();}
+ else if(tab==="assignments"){var s2=await db.collection("assignments").where("studentId","==",currentUser.uid).get(),vals={};s2.forEach(function(d){vals[d.data().item]=d.data().completed;});var p2=await db.collection("practicals").doc(currentUser.uid+"_1").get();c.innerHTML='<h3>My Assignments</h3><p>Completed: '+Object.values(vals).filter(Boolean).length+' / 5</p>'+[1,2,3,4,5].map(function(i){return '<div class="notice">Assignment '+i+' — '+(vals[i]?'<span class="present">Completed</span>':'<span class="absent">Pending</span>')+'</div>';}).join("")+'<h3>Practical</h3><div class="notice">'+(p2.exists&&p2.data().completed?'<span class="present">Completed</span>':'<span class="absent">Pending</span>')+'</div>';}
+ else if(tab==="notes"){var s3=await db.collection("notes").where("branch","==",currentProfile.branch).get();var arr3=s3.docs.map(function(d){return Object.assign({id:d.id},d.data());});arr3.sort(function(a,b){return((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0);});c.innerHTML='<h3>Subject Notes</h3>'+(arr3.length===0?"<p class='muted'>No notes uploaded yet.</p>":arr3.map(function(d){return '<div class="notice"><b>'+esc(d.subject)+'</b><p>'+esc(d.title)+'</p><a target="_blank" rel="noopener" href="'+esc(d.url)+'">Open PDF →</a></div>';}).join(""));}
+ else if(tab==="notices"){var s4=await db.collection("notices").orderBy("createdAt","desc").get();c.innerHTML='<h3>Notices</h3>'+(s4.empty?'<p class="muted">No notices yet.</p>':s4.docs.map(function(d){return '<div class="notice"><b>'+esc(d.data().title)+'</b><p>'+esc(d.data().text)+'</p></div>';}).join(""));}
 }
-
-function esc(s) {
-  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
+/* ---------- CR: TWO SEPARATE SAVE OPTIONS (Link vs PDF file) ---------- */
+function crTab(c){
+ c.innerHTML='<h3>Upload Subject Notes</h3><div class="grid two">'
+ +'<div class="card tilt"><h4>🔗 Save a PDF link</h4><label>Subject</label><input id="linkSubject" placeholder="e.g. Engineering Mathematics"><label>Title</label><input id="linkTitle" placeholder="e.g. Unit 1 – Matrices"><label>PDF link (must start with https://)</label><input id="noteLink" type="url" placeholder="https://drive.google.com/..."><button class="secondary" onclick="saveNoteLink()">💾 Save Link</button></div>'
+ +'<div class="card tilt"><h4>📄 Upload a PDF file</h4><label>Subject</label><input id="fileSubject" placeholder="e.g. Engineering Mathematics"><label>Title</label><input id="fileTitle" placeholder="e.g. Unit 1 – Matrices"><label>Select PDF file (max 10 MB)</label><input id="noteFile" type="file" accept="application/pdf,.pdf"><button onclick="uploadNotePDF()">⬆️ Upload PDF</button><p class="muted small">File upload needs Firebase Storage enabled. Link option needs no Storage.</p></div>'
+ +'</div><p id="noteMsg" class="muted"></p><h3>My uploaded notes</h3><div id="crNotes"></div>';
+ loadCrNotes();
 }
-
-function localDate() {
-  let d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-}
-
-function slug(s) {
-  return String(s || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
-function pct(p, a) {
-  let n = p + a;
-  return n ? Math.round(p / n * 100) : 0;
-}
-
-function showAuth() {
-  $("authView").classList.remove("hidden");
-  $("appView").classList.add("hidden");
-  $("headerActions").innerHTML = "";
-  window.cmHide && window.cmHide();
-}
-
-function showApp() {
-  $("authView").classList.add("hidden");
-  $("appView").classList.remove("hidden");
-  $("headerActions").innerHTML = '<button class="secondary" id="logoutBtn">Logout</button>';
-  $("logoutBtn").onclick = () => auth.signOut();
-  window.cmHide && window.cmHide();
-}
-
-$("loginTab").onclick = () => {
-  $("loginForm").classList.remove("hidden");
-  $("requestForm").classList.add("hidden");
-  $("loginTab").classList.add("active");
-  $("loginTab").classList.remove("secondary");
-  $("requestTab").classList.remove("active");
-  $("requestTab").classList.add("secondary");
-  msg("");
-};
-
-$("requestTab").onclick = () => {
-  $("requestForm").classList.remove("hidden");
-  $("loginForm").classList.add("hidden");
-  $("requestTab").classList.add("active");
-  $("requestTab").classList.remove("secondary");
-  $("loginTab").classList.remove("active");
-  $("loginTab").classList.add("secondary");
-  msg("");
-};
-
-$("reqRole").onchange = function() {
-  let isT = this.value === "teacher";
-  $("reqBranch").disabled = isT;
-  $("reqRoll").disabled = isT;
-  $("reqSubjectWrap").classList.toggle("hidden", !isT);
-  $("reqBranchWrap").classList.toggle("hidden", isT);
-  $("reqRollWrap").classList.toggle("hidden", isT);
-};
-
-$("forgotPasswordBtn").onclick = async () => {
-  if (!configured) return msg("Firebase configuration missing.");
-  let email = $("loginEmail").value.trim();
-  if (!email) return msg("Enter your registered email in the box first.");
-  try {
-    await auth.sendPasswordResetEmail(email);
-    msg("Password reset link sent. Check your inbox and spam folder.", false);
-  } catch(e) {
-    msg(e.message);
-  }
-};
-
-$("loginForm").onsubmit = async e => {
-  e.preventDefault();
-  try {
-    await auth.signInWithEmailAndPassword($("loginEmail").value.trim(), $("loginPassword").value);
-    msg("");
-  } catch(err) {
-    msg(err.message);
-  }
-};
-
-$("requestForm").onsubmit = async e => {
-  e.preventDefault();
-  if (!configured) return msg("Firebase configuration missing.");
-  let role = $("reqRole").value,
-      email = $("reqEmail").value.trim(),
-      password = $("reqPassword").value,
-      subject = $("reqSubject").value.trim();
-
-  if (role === "teacher" && !subject) return msg("Please enter your subject name.");
-
-  try {
-    let cred = await auth.createUserWithEmailAndPassword(email, password);
-    let data = {
-      uid: cred.user.uid,
-      name: $("reqName").value.trim(),
-      email,
-      requestedRole: role,
-      branch: role === "student" ? $("reqBranch").value : "",
-      roll: role === "student" ? $("reqRoll").value.trim() : "",
-      subject: role === "teacher" ? subject : "",
-      status: "pending",
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    };
-    await db.collection("accessRequests").doc(cred.user.uid).set(data);
-    await auth.signOut();
-    msg("Access request sent. Please wait for admin approval.", false);
-  } catch(err) {
-    msg(err.message);
-  }
-};
-
-if (configured) {
-  auth.onAuthStateChanged(async user => {
-    currentUser = user;
-    if (!user) {
-      currentProfile = null;
-      showAuth();
-      return;
-    }
-    try {
-      let snap = await db.collection("users").doc(user.uid).get();
-      if (!snap.exists) {
-        await auth.signOut();
-        showAuth();
-        msg("Your account request is pending approval or was not found.");
-        return;
-      }
-      currentProfile = snap.data();
-      if (currentProfile.status !== "active") {
-        await auth.signOut();
-        showAuth();
-        msg("Your account is marked inactive. Please contact Admin.");
-        return;
-      }
-      showApp();
-      renderDashboard();
-    } catch(err) {
-      await auth.signOut();
-      showAuth();
-      msg("Could not load user profile: " + err.message);
-    }
-  });
-}
-
-function nav(items) {
-  $("nav").innerHTML = items.map(x => 
-    '<button data-tab="' + x[0] + '" class="' + (x[0] === currentTab ? "active" : "") + '">' + x[1] + '</button>'
-  ).join("");
-
-  Array.from($("nav").querySelectorAll("button")).forEach(b => {
-    b.onclick = () => {
-      currentTab = b.dataset.tab;
-      nav(items);
-      renderTab();
-    };
-  });
-}
-
-function renderDashboard() {
-  let role = currentProfile.role;
-  let isCR = (role === "student" && currentProfile.isCR === true) || role === "cr";
-  
-  $("welcome").textContent = role === "admin" ? "Hello, Administrator" : "Welcome, " + (currentProfile.name || "User");
-  $("roleLine").innerHTML = 'Role: <span class="badge ' + (isCR ? "cr" : "") + '">' + (isCR ? "Class Representative (CR)" : role.toUpperCase()) + '</span>' +
-    (currentProfile.branch ? ' • <b>' + esc(currentProfile.branch) + '</b>' : '') +
-    (role === "teacher" && currentProfile.subject ? ' • Subject: <b>' + esc(currentProfile.subject) + '</b>' : '');
-
-  let items = role === "admin" ? [
-    ["requests", "Access Requests"],
-    ["students", "Manage Users / CR"],
-    ["branchAttendance", "Branch Attendance"],
-    ["teachers", "Teachers"],
-    ["notices", "Notices"]
-  ] : role === "teacher" ? [
-    ["attendance", "Subject Attendance"],
-    ["assignment", "Assignments"],
-    ["practical", "Practical"],
-    ["notices", "Notices"]
-  ] : [
-    ["attendance", "My Attendance"],
-    ["assignments", "My Assignments"],
-    ["notes", "Subject Notes"],
-    ["notices", "Notices"]
-  ];
-
-  if (isCR) items.push(["crUpload", "Upload Notes (CR)"]);
-
-  nav(items);
-  currentTab = items[0][0];
-  renderTab();
-}
-
-async function renderTab() {
-  let c = $("content");
-  c.innerHTML = '<div class="cm-load"><i></i><span>Loading panel data...</span></div>';
-  try {
-    if (currentProfile.role === "admin") return await adminTab(currentTab, c);
-    if (currentProfile.role === "teacher") return await teacherTab(currentTab, c);
-    if (((currentProfile.role === "student" && currentProfile.isCR === true) || currentProfile.role === "cr") && currentTab === "crUpload") {
-      return crTab(c);
-    }
-    return await studentTab(currentTab, c);
-  } catch(e) {
-    c.innerHTML = '<div class="notice"><p class="status-msg error">Error loading data: ' + esc(e.message) + '</p></div>';
-  }
-}
-
-async function getAttendance() {
-  let s = await db.collection("attendance").get();
-  return s.docs.map(d => ({ id: d.id, ...d.data() }));
-}
-
-function statsFor(records, uid) {
-  let r = records.filter(x => x.studentId === uid),
-      p = r.filter(x => x.status === "present").length,
-      a = r.filter(x => x.status === "absent").length;
-  return { present: p, absent: a, total: p + a, percent: pct(p, a) };
-}
-
-/* ================= ADMIN TAB ================= */
-async function adminTab(tab, c) {
-  if (tab === "requests") {
-    let s = await db.collection("accessRequests").where("status", "==", "pending").get();
-    c.innerHTML = '<h3>Pending Access Requests</h3>' + (s.empty ? '<p class="muted">No pending access requests.</p>' : s.docs.map(d => {
-      let x = d.data();
-      return '<div class="notice"><b>' + esc(x.name) + '</b> • ' + esc(x.email) + ' • <span class="badge">' + esc(x.requestedRole) + '</span>' +
-        (x.branch ? ' • ' + esc(x.branch) : '') + (x.subject ? ' • Subject: ' + esc(x.subject) : '') +
-        '<div class="toolbar"><button onclick="approveRequest(\'' + d.id + '\')">Approve Account</button><button class="danger" onclick="rejectRequest(\'' + d.id + '\')">Reject</button></div></div>';
-    }).join(""));
-  } else if (tab === "students") {
-    let [us, att] = await Promise.all([db.collection("users").get(), getAttendance()]);
-    let html = '<h3>Manage Students & CRs</h3><p class="muted">Manage user roles, CR appointments, and registered contact numbers.</p>' +
-      '<div class="grid" style="margin-bottom:16px;">' +
-        '<div><label>Filter by Branch</label><select id="adminBranch"><option value="">All Branches</option>' + branches.map(b => '<option>' + esc(b) + '</option>').join("") + '</select></div>' +
-        '<div><label>Attendance Status</label><select id="userFilter"><option value="all">All Active Students</option><option value="75plus">75% or Above</option><option value="below75">Below 75%</option><option value="removed">Removed Users</option></select></div>' +
-      '</div>' +
-      '<div class="notice"><b>Student & Parent Contact Numbers</b><label>Select Student</label><select id="phoneStudent"><option value="">-- Choose student --</option></select>' +
-      '<div class="grid" style="margin-top:10px;">' +
-        '<div><label>Student Mobile</label><input id="studentPhone" type="tel" maxlength="15" placeholder="10-digit number"></div>' +
-        '<div><label>Parent Mobile</label><input id="parentPhone" type="tel" maxlength="15" placeholder="10-digit number"></div>' +
-      '</div>' +
-      '<label class="checks" style="margin:8px 0;"><input type="checkbox" id="samePhone"> Same number for Parent and Student</label>' +
-      '<button onclick="savePhones()">Save Numbers</button><p id="phoneMsg" class="status-msg"></p></div>' +
-      '<div id="studentRows"></div>';
-    c.innerHTML = html;
-
-    let people = [];
-    us.forEach(d => {
-      let x = d.data();
-      if (["student", "cr"].includes(x.role) || x.isCR === true) people.push({ id: d.id, ...x });
-    });
-
-    $("phoneStudent").innerHTML += [...people].filter(x => x.role !== "teacher")
-      .sort((a,b) => (a.branch||"").localeCompare(b.branch||"") || (a.roll||"").localeCompare(b.roll||""))
-      .map(x => '<option value="' + x.id + '">' + esc(x.name) + ' • ' + esc(x.branch) + ' (Roll: ' + esc(x.roll) + ')</option>').join("");
-
-    function fill() {
-      let branch = $("adminBranch").value,
-          filter = $("userFilter").value,
-          rows = people.filter(x => (!branch || x.branch === branch) &&
-            (filter === "removed" ? x.status !== "active" : x.status === "active") &&
-            (filter === "all" || filter === "removed" || (filter === "75plus" ? statsFor(att, x.id).total > 0 && statsFor(att, x.id).percent >= 75 : statsFor(att, x.id).percent < 75)));
-
-      rows.sort((a, b) => (a.branch || "").localeCompare(b.branch || "") || String(a.roll || "").localeCompare(String(b.roll || "")));
-
-      $("studentRows").innerHTML = rows.length ? '<div class="table-wrap"><table><tr><th>Name</th><th>Branch</th><th>Roll</th><th>Attendance</th><th>Status</th><th>Actions</th></tr>' +
-        rows.map(x => {
-          let st = statsFor(att, x.id);
-          return '<tr><td><b>' + esc(x.name) + '</b>' + (x.isCR === true ? ' <span class="badge cr">CR</span>' : '') + '</td><td>' + esc(x.branch) + '</td><td>' + esc(x.roll) + '</td><td><b>' + st.percent + '%</b> <span class="muted">(' + st.present + '/' + st.total + ')</span></td><td><span class="badge">' + esc(x.status || "active") + '</span></td><td>' +
-            (x.status === "active" ? '<button class="danger" onclick="toggleUser(\'' + x.id + '\',\'removed\')">Remove</button>' : '<button class="secondary" onclick="toggleUser(\'' + x.id + '\',\'active\')">Restore</button>') + ' ' +
-            (x.isCR === true ? '<button class="secondary" onclick="removeCR(\'' + x.id + '\')">Remove CR</button>' : '<button onclick="makeCR(\'' + x.id + '\')">Make CR</button>') + '</td></tr>';
-        }).join("") + '</table></div>' : '<p class="muted">No students match this filter criteria.</p>';
-    }
-
-    $("adminBranch").onchange = fill;
-    $("userFilter").onchange = fill;
-    $("phoneStudent").onchange = () => {
-      let x = people.find(p => p.id === $("phoneStudent").value) || {};
-      $("studentPhone").value = x.studentMobile || "";
-      $("parentPhone").value = x.parentMobile || "";
-      $("samePhone").checked = !!x.sameMobile;
-      if (x.sameMobile) $("parentPhone").value = $("studentPhone").value;
-    };
-    $("samePhone").onchange = () => {
-      if ($("samePhone").checked) $("parentPhone").value = $("studentPhone").value;
-    };
-    fill();
-  } else if (tab === "branchAttendance") {
-    let [us, att] = await Promise.all([db.collection("users").get(), getAttendance()]);
-    let rows = branches.map(b => {
-      let members = [];
-      us.forEach(d => {
-        let x = d.data();
-        if (x.branch === b && x.status === "active" && (x.role === "student" || x.isCR === true)) members.push({ id: d.id, ...x });
-      });
-      let selected = att.filter(a => a.branch === b),
-          p = selected.filter(a => a.status === "present").length,
-          a = selected.filter(a => a.status === "absent").length;
-      return { b, members: members.length, p, a, percent: pct(p, a) };
-    });
-    c.innerHTML = '<h3>Branch-wise Overall Attendance</h3><p class="muted">Aggregate statistics across all branches.</p><div class="grid">' +
-      rows.map(x => '<div class="stat-card"><h3>' + esc(x.b) + '</h3><div class="stat">' + x.percent + '%</div><p><b>' + x.p + '</b> Present • <b>' + x.a + '</b> Absent</p><p class="muted">' + x.members + ' active students • ' + (x.p + x.a) + ' subject lecture records</p></div>').join("") + '</div>';
-  } else if (tab === "teachers") {
-    let s = await db.collection("users").where("role", "==", "teacher").get();
-    c.innerHTML = '<h3>Registered Teachers</h3>' + (s.empty ? '<p class="muted">No teachers approved yet.</p>' : '<div class="table-wrap"><table><tr><th>Teacher Name</th><th>Email</th><th>Subject</th><th>Action</th></tr>' +
-      s.docs.map(d => '<tr><td><b>' + esc(d.data().name) + '</b></td><td>' + esc(d.data().email) + '</td><td><input id="sub_' + d.id + '" value="' + esc(d.data().subject || "") + '" placeholder="Enter Subject"></td><td><button onclick="saveTeacherSubject(\'' + d.id + '\')">Save Subject</button></td></tr>').join("") + '</table></div>');
-  } else if (tab === "notices") {
-    let s = await db.collection("notices").orderBy("createdAt", "desc").get().catch(() => db.collection("notices").get());
-    c.innerHTML = '<h3>Publish Campus Notice</h3><label>Notice Title</label><input id="noticeTitle" placeholder="e.g. Mid-term Exam Schedule"><label>Message Content</label><textarea id="noticeText" rows="4" placeholder="Write notice details..."></textarea><button onclick="postNotice()">Publish Notice</button><p id="noticeMsg" class="status-msg"></p><h3 style="margin-top:28px;">Published Notices</h3>' +
-      (s.empty ? '<p class="muted">No notices published yet.</p>' : s.docs.map(d => '<div class="notice"><b>' + esc(d.data().title) + '</b><p>' + esc(d.data().text) + '</p><button class="danger" onclick="deleteNotice(\'' + d.id + '\')">Delete Notice</button></div>').join(""));
-  }
-}
-
-window.savePhones = async () => {
-  let id = $("phoneStudent").value;
-  if (!id) return $("phoneMsg").textContent = "Please select a student.";
-  let sp = $("studentPhone").value.replace(/\D/g, ""),
-      same = $("samePhone").checked,
-      pp = same ? sp : $("parentPhone").value.replace(/\D/g, "");
-
-  if (!/^\d{10}$/.test(sp) || !/^\d{10}$/.test(pp)) {
-    $("phoneMsg").textContent = "Enter valid 10-digit mobile numbers.";
-    $("phoneMsg").className = "status-msg error";
-    return;
-  }
-  try {
-    await db.collection("users").doc(id).update({
-      studentMobile: sp, parentMobile: pp, sameMobile: same,
-      phoneUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    $("phoneMsg").textContent = "Contact numbers successfully saved.";
-    $("phoneMsg").className = "status-msg success";
-  } catch(e) {
-    $("phoneMsg").textContent = "Save failed: " + e.message;
-    $("phoneMsg").className = "status-msg error";
-  }
-};
-
-window.approveRequest = async id => {
-  let d = await db.collection("accessRequests").doc(id).get();
-  if (!d.exists) return;
-  let x = d.data(),
-      profile = {
-        uid: id, name: x.name, email: x.email, role: x.requestedRole,
-        branch: x.branch || "", roll: x.roll || "", subject: x.subject || "",
-        status: "active", createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      };
-  await db.collection("users").doc(id).set(profile);
-  await db.collection("accessRequests").doc(id).update({ status: "approved" });
-  renderTab();
-};
-
-window.rejectRequest = async id => {
-  if (!confirm("Reject this access request?")) return;
-  await db.collection("accessRequests").doc(id).update({ status: "rejected" });
-  renderTab();
-};
-
-window.saveTeacherSubject = async id => {
-  let subject = $("sub_" + id).value.trim();
-  if (!subject) return alert("Enter subject name.");
-  try {
-    await db.collection("users").doc(id).update({ subject });
-    alert("Subject updated.");
-  } catch(e) {
-    alert("Failed: " + e.message);
-  }
-};
-
-window.makeCR = async id => {
-  try {
-    await db.collection("users").doc(id).update({ role: "student", isCR: true });
-    alert("CR privileges granted.");
-    renderTab();
-  } catch(e) {
-    alert(e.message);
-  }
-};
-
-window.removeCR = async id => {
-  if (!confirm("Remove CR privileges? User will remain as student.")) return;
-  try {
-    await db.collection("users").doc(id).update({ role: "student", isCR: false });
-    renderTab();
-  } catch(e) {
-    alert(e.message);
-  }
-};
-
-window.toggleUser = async (id, status) => {
-  try {
-    await db.collection("users").doc(id).update({ status, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
-    renderTab();
-  } catch(e) {
-    alert(e.message);
-  }
-};
-
-window.postNotice = async () => {
-  try {
-    let title = $("noticeTitle").value.trim(), textValue = $("noticeText").value.trim();
-    if (!title || !textValue) {
-      $("noticeMsg").textContent = "Title and message required.";
-      $("noticeMsg").className = "status-msg error";
-      return;
-    }
-    await db.collection("notices").add({
-      title, text: textValue,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      createdBy: currentUser.uid
-    });
-    renderTab();
-  } catch(e) {
-    $("noticeMsg").textContent = e.message;
-  }
-};
-
-window.deleteNotice = async id => {
-  if (!confirm("Delete this notice?")) return;
-  try {
-    await db.collection("notices").doc(id).delete();
-    renderTab();
-  } catch(e) {
-    alert(e.message);
-  }
-};
-
-/* ================= TEACHER TAB ================= */
-async function teacherTab(tab, c) {
-  if (tab === "notices") {
-    let s = await db.collection("notices").orderBy("createdAt", "desc").get().catch(() => db.collection("notices").get());
-    c.innerHTML = '<h3>College Notices</h3>' + (s.empty ? '<p class="muted">No notices available.</p>' : s.docs.map(d => '<div class="notice"><b>' + esc(d.data().title) + '</b><p>' + esc(d.data().text) + '</p></div>').join(""));
-    return;
-  }
-
-  let subject = String(currentProfile.subject || "").trim();
-  if (!subject) {
-    c.innerHTML = '<div class="notice"><p class="muted">Your subject is not set in your profile. Please contact Admin.</p></div>';
-    return;
-  }
-
-  if (tab === "attendance") {
-    let [studentUsers, crUsers, att] = await Promise.all([
-      db.collection("users").where("role", "==", "student").get(),
-      db.collection("users").where("role", "==", "cr").get(),
-      getAttendance()
-    ]);
-
-    let students = [];
-    [studentUsers, crUsers].forEach(us => us.forEach(d => {
-      let x = d.data();
-      if (x.status === "active" && x.branch && !students.some(p => p.id === d.id)) students.push({ id: d.id, ...x });
-    }));
-
-    let html = '<h3>Mark Attendance — ' + esc(subject) + '</h3>' +
-      '<div class="grid">' +
-        '<div><label>Branch</label><select id="tBranch">' + branches.map(b => '<option>' + esc(b) + '</option>').join("") + '</select></div>' +
-        '<div><label>Lecture Date</label><input id="tDate" type="date" value="' + localDate() + '"></div>' +
-      '</div>' +
-      '<div class="toolbar" style="margin-top:14px;">' +
-        '<button type="button" class="secondary" onclick="markAllAttendance(\'present\')">Mark All Present</button>' +
-        '<button type="button" class="secondary" onclick="markAllAttendance(\'absent\')">Mark All Absent</button>' +
-      '</div>' +
-      '<div id="teacherStats" class="notice"></div>' +
-      '<div id="teacherRows"></div>' +
-      '<button id="saveTeacher" style="margin-top:16px;">Save Subject Attendance</button>' +
-      '<p id="teacherMsg" class="status-msg"></p>';
-    c.innerHTML = html;
-
-    window.markAllAttendance = status => {
-      $("teacherRows").querySelectorAll("select[data-id]").forEach(el => el.value = status);
-    };
-
-    async function fill() {
-      let branch = $("tBranch").value,
-          date = $("tDate").value,
-          arr = students.filter(x => x.branch === branch),
-          saved = att.filter(x => x.branch === branch && x.date === date && x.subjectKey === slug(subject));
-
-      let map = {};
-      saved.forEach(x => map[x.studentId] = x.status);
-      let allStats = arr.map(x => ({ x, st: statsFor(att, x.id) }));
-
-      $("teacherStats").innerHTML = 'Marked records for today: <b>' + saved.length + '</b> / ' + arr.length + ' students.';
-      $("teacherRows").innerHTML = '<div class="table-wrap"><table><tr><th>Student</th><th>Roll</th><th>' + esc(subject) + '</th><th>Overall %</th></tr>' +
-        allStats.map(o => '<tr><td><b>' + esc(o.x.name) + '</b>' + (o.x.isCR === true ? ' <span class="badge cr">CR</span>' : '') + '</td><td>' + esc(o.x.roll) + '</td><td><select data-id="' + o.x.id + '"><option value="present" ' + (map[o.x.id] === "present" ? "selected" : "") + '>Present</option><option value="absent" ' + (map[o.x.id] === "absent" ? "selected" : "") + '>Absent</option></select></td><td>' + o.st.percent + '% (' + o.st.present + '/' + o.st.total + ')</td></tr>').join("") + '</table></div>';
-    }
-
-    $("tBranch").onchange = fill;
-    $("tDate").onchange = fill;
-    await fill();
-
-    $("saveTeacher").onclick = async () => {
-      let date = $("tDate").value;
-      if (!date) return alert("Please select date.");
-      let batch = db.batch(),
-          branch = $("tBranch").value,
-          absentIds = [];
-
-      $("teacherRows").querySelectorAll("select[data-id]").forEach(el => {
-        let id = el.dataset.id,
-            docId = id + "_" + slug(subject) + "_" + date;
-        if (el.value === "absent") absentIds.push(docId);
-        batch.set(db.collection("attendance").doc(docId), {
-          studentId: id,
-          date,
-          status: el.value,
-          branch,
-          subject,
-          subjectKey: slug(subject),
-          teacherId: currentUser.uid,
-          markedBy: currentUser.uid,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      });
-
-      try {
-        await batch.commit();
-        $("teacherMsg").textContent = "Subject attendance saved successfully.";
-        $("teacherMsg").className = "status-msg success";
-
-        if (SMS_TEST_MODE && absentIds.length) {
-          let ok = confirm("Attendance saved. Send ONE test SMS to parent of the first absent student?");
-          if (ok) {
-            try {
-              let token = await currentUser.getIdToken();
-              let r = await fetch(SMS_WORKER_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-                body: JSON.stringify({ attendanceId: absentIds[0] })
-              });
-              let data = await r.json().catch(() => ({}));
-              $("teacherMsg").textContent = r.ok ? "Attendance saved. Test SMS queued." : "Saved, but SMS response: " + (data.error || r.status);
-            } catch(smsError) {
-              $("teacherMsg").textContent = "Attendance saved, SMS failed: " + smsError.message;
-            }
-          }
-        }
-      } catch(e) {
-        $("teacherMsg").textContent = "Save failed: " + e.message;
-        $("teacherMsg").className = "status-msg error";
-      }
-    };
-    return;
-  }
-
-  /* Assignments / Practical completion tab */
-  let [studentSnap, crSnap] = await Promise.all([
-    db.collection("users").where("role", "==", "student").get(),
-    db.collection("users").where("isCR", "==", true).get()
-  ]);
-  let students = [];
-  [studentSnap, crSnap].forEach(s => s.forEach(d => {
-    let x = d.data();
-    if (x.status === "active" && !students.some(p => p.id === d.id)) students.push({ id: d.id, ...x });
-  }));
-
-  c.innerHTML = '<h3>' + (tab === "assignment" ? "Assignment Submissions" : "Practical Submissions") + '</h3>' +
-    '<div class="grid"><div><label>Branch</label><select id="tBranch">' + branches.map(b => '<option>' + esc(b) + '</option>').join("") + '</select></div><div><label>Date</label><input id="tDate" type="date" value="' + localDate() + '"></div></div>' +
-    '<div id="teacherRows"></div><button id="saveTeacher" style="margin-top:16px;">Save Changes</button><p id="teacherMsg" class="status-msg"></p>';
-
-  async function fill() {
-    let arr = students.filter(x => x.branch === $("tBranch").value), saved = {}, refs = [];
-    arr.forEach(x => {
-      for (let n = 1; n <= (tab === "assignment" ? 5 : 1); n++) {
-        refs.push({ id: x.id, n, p: db.collection(tab === "assignment" ? "assignments" : "practicals").doc(x.id + "_" + n).get() });
-      }
-    });
-    let docs = await Promise.all(refs.map(r => r.p));
-    docs.forEach((d, i) => { if (d.exists) saved[refs[i].id + "_" + refs[i].n] = d.data().completed === true; });
-
-    $("teacherRows").innerHTML = '<div class="table-wrap"><table><tr><th>Student</th><th>Roll</th><th>Completion Checklist</th></tr>' +
-      arr.map(x => '<tr><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.roll) + '</td><td><div class="checks">' +
-        Array.from({ length: tab === "assignment" ? 5 : 1 }, (_, i) =>
-          '<label><input type="checkbox" data-id="' + x.id + '" data-n="' + (i + 1) + '" ' + (saved[x.id + "_" + (i + 1)] ? "checked" : "") + '> ' +
-          (tab === "assignment" ? "Assign " + (i + 1) : "Completed") + '</label>'
-        ).join("") + '</div></td></tr>').join("") + '</table></div>';
-  }
-
-  $("tBranch").onchange = fill;
-  await fill();
-
-  $("saveTeacher").onclick = async () => {
-    let batch = db.batch();
-    $("teacherRows").querySelectorAll('input[type="checkbox"]').forEach(el => {
-      batch.set(db.collection(tab === "assignment" ? "assignments" : "practicals").doc(el.dataset.id + "_" + el.dataset.n), {
-        studentId: el.dataset.id,
-        item: Number(el.dataset.n),
-        completed: el.checked,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-        updatedBy: currentUser.uid
-      }, { merge: true });
-    });
-    try {
-      await batch.commit();
-      $("teacherMsg").textContent = "Submission status updated successfully.";
-      $("teacherMsg").className = "status-msg success";
-    } catch(e) {
-      $("teacherMsg").textContent = "Save failed: " + e.message;
-      $("teacherMsg").className = "status-msg error";
-    }
-  };
-}
-
-/* ================= STUDENT TAB ================= */
-async function studentTab(tab, c) {
-  if (tab === "attendance") {
-    let s = await db.collection("attendance").where("studentId", "==", currentUser.uid).get(),
-        records = s.docs.map(d => d.data()),
-        p = records.filter(x => x.status === "present").length,
-        a = records.filter(x => x.status === "absent").length,
-        bySubject = {};
-
-    records.forEach(x => {
-      let k = x.subject || "General / Unlabeled";
-      bySubject[k] = bySubject[k] || { p: 0, a: 0 };
-      if (x.status === "present") bySubject[k].p++;
-      else if (x.status === "absent") bySubject[k].a++;
-    });
-
-    let dayMap = {};
-    records.forEach(x => { (dayMap[x.date] = dayMap[x.date] || []).push(x); });
-
-    c.innerHTML = '<h3>My Overall Attendance</h3>' +
-      '<div class="grid">' +
-        '<div class="stat-card"><div class="stat" style="color:var(--green);">' + p + '</div>Present Lectures</div>' +
-        '<div class="stat-card"><div class="stat" style="color:var(--primary);">' + a + '</div>Absent Lectures</div>' +
-        '<div class="stat-card"><div class="stat">' + pct(p, a) + '%</div>Total Attendance Rate</div>' +
-      '</div>' +
-      '<h3 style="margin-top:28px;">Subject-wise Breakdown</h3>' +
-      '<div class="table-wrap"><table><tr><th>Subject</th><th>Present</th><th>Absent</th><th>Percentage</th></tr>' +
-      Object.keys(bySubject).sort().map(k => '<tr><td><b>' + esc(k) + '</b></td><td class="present">' + bySubject[k].p + '</td><td class="absent">' + bySubject[k].a + '</td><td><b>' + pct(bySubject[k].p, bySubject[k].a) + '%</b></td></tr>').join("") +
-      '</table></div>' +
-      '<div style="margin-top:28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">' +
-        '<h3>Attendance Calendar</h3>' +
-        '<div style="width:200px;"><input id="calMonth" type="month" value="' + localDate().slice(0, 7) + '"></div>' +
-      '</div>' +
-      '<div id="calendar" class="calendar"></div>' +
-      '<p class="muted" style="margin-top:8px;"><span class="present">Green</span> = Attended all lectures on that day. <span class="absent">Red</span> = Missed one or more lectures.</p>';
-
-    function calendar() {
-      let [y, m] = $("calMonth").value.split("-").map(Number),
-          first = new Date(y, m - 1, 1).getDay(),
-          days = new Date(y, m, 0).getDate(),
-          out = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(x => '<div class="day" style="background:transparent; border:none; font-weight:700;">' + x + '</div>').join("");
-
-      for (let i = 0; i < first; i++) out += '<div></div>';
-      for (let d = 1; d <= days; d++) {
-        let key = y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"),
-            arr = dayMap[key] || [],
-            cls = arr.length ? (arr.some(x => x.status === "absent") ? "a" : "p") : "";
-        out += '<div class="day ' + cls + '" title="' + arr.length + ' lectures">' + d + '</div>';
-      }
-      $("calendar").innerHTML = out;
-    }
-    $("calMonth").onchange = calendar;
-    calendar();
-  } else if (tab === "assignments") {
-    let s = await db.collection("assignments").where("studentId", "==", currentUser.uid).get(), vals = {};
-    s.forEach(d => vals[d.data().item] = d.data().completed);
-    let p = await db.collection("practicals").doc(currentUser.uid + "_1").get();
-
-    c.innerHTML = '<h3>My Assignments Progress</h3><p class="muted">Completed: <b>' + Object.values(vals).filter(Boolean).length + ' / 5</b></p>' +
-      [1, 2, 3, 4, 5].map(i => '<div class="notice">Assignment ' + i + ' — ' + (vals[i] ? '<span class="present">Completed ✓</span>' : '<span class="absent">Pending</span>') + '</div>').join("") +
-      '<h3 style="margin-top:24px;">Practical Completion</h3><div class="notice">' + (p.exists && p.data().completed ? '<span class="present">Practical Completed ✓</span>' : '<span class="absent">Practical Pending</span>') + '</div>';
-  } else if (tab === "notes") {
-    let s = await db.collection("notes").where("branch", "==", currentProfile.branch).get();
-    c.innerHTML = '<h3>Subject Notes — ' + esc(currentProfile.branch) + '</h3>' +
-      (s.empty ? '<p class="muted">No notes available for your branch yet.</p>' : '<div class="grid">' +
-        s.docs.map(d => '<div class="notice"><b style="font-size:16px;">' + esc(d.data().subject) + '</b><p style="margin:6px 0 12px;">' + esc(d.data().title) + '</p><a target="_blank" rel="noopener" href="' + esc(d.data().url) + '"><button class="secondary" style="padding:8px 14px; font-size:13px;">View PDF Document</button></a></div>').join("") + '</div>');
-  } else if (tab === "notices") {
-    let s = await db.collection("notices").orderBy("createdAt", "desc").get().catch(() => db.collection("notices").get());
-    c.innerHTML = '<h3>Campus Notices</h3>' + (s.empty ? '<p class="muted">No notices posted.</p>' : s.docs.map(d => '<div class="notice"><b>' + esc(d.data().title) + '</b><p>' + esc(d.data().text) + '</p></div>').join(""));
-  }
-}
-
-/* ================= CR UPLOAD TAB (2 SEPARATE FORMS) ================= */
-function crTab(c) {
-  c.innerHTML = '<h3>CR Portal: Upload Notes</h3>' +
-    '<p class="muted">Upload PDF notes for <b>' + esc(currentProfile.branch) + '</b>. Choose either direct PDF upload or paste a link from Google Drive.</p>' +
-    '<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-top:16px;">' +
-      
-      '<!-- Form 1: Direct File Upload -->' +
-      '<div class="upload-box">' +
-        '<h3 style="color:var(--primary);">Option 1: Upload PDF File</h3>' +
-        '<p class="muted">Upload a .pdf file directly (Max 10 MB).</p>' +
-        '<label>Subject Name</label>' +
-        '<input id="fileNoteSubject" placeholder="e.g. Operating Systems" required>' +
-        '<label>Chapter / Topic Title</label>' +
-        '<input id="fileNoteTitle" placeholder="e.g. Unit 2 - Memory Management" required>' +
-        '<label>Select PDF File</label>' +
-        '<input id="noteFile" type="file" accept="application/pdf,.pdf">' +
-        '<button id="btnUploadFile" onclick="uploadPdfFile()" style="width:100%; margin-top:12px;">Upload & Save PDF</button>' +
-        '<p id="fileNoteMsg" class="status-msg"></p>' +
-      '</div>' +
-
-      '<!-- Form 2: External Link Upload -->' +
-      '<div class="upload-box">' +
-        '<h3 style="color:var(--primary);">Option 2: Save PDF Link</h3>' +
-        '<p class="muted">Paste a link from Google Drive or OneDrive ("Anyone with link").</p>' +
-        '<label>Subject Name</label>' +
-        '<input id="linkNoteSubject" placeholder="e.g. Operating Systems" required>' +
-        '<label>Chapter / Topic Title</label>' +
-        '<input id="linkNoteTitle" placeholder="e.g. Unit 3 - File Systems" required>' +
-        '<label>PDF URL (https://...)</label>' +
-        '<input id="noteLink" type="url" placeholder="https://drive.google.com/..." required>' +
-        '<button id="btnUploadLink" class="secondary" onclick="savePdfLink()" style="width:100%; margin-top:12px;">Save Note Link</button>' +
-        '<p id="linkNoteMsg" class="status-msg"></p>' +
-      '</div>' +
-
-    '</div>' +
-
-    '<div style="margin-top:32px;">' +
-      '<h3>My Uploaded Notes</h3>' +
-      '<div id="myUploadedNotes"><div class="cm-load"><i></i><span>Loading your uploads...</span></div></div>' +
-    '</div>';
-
-  renderMyUploadedNotes();
-}
-
-async function renderMyUploadedNotes() {
-  let box = $("myUploadedNotes");
-  if (!box) return;
-  try {
-    let s = await db.collection("notes").where("uploadedBy", "==", currentUser.uid).get();
-    if (s.empty) {
-      box.innerHTML = '<p class="muted">You have not uploaded any notes yet.</p>';
-      return;
-    }
-    box.innerHTML = '<div class="table-wrap"><table><tr><th>Subject</th><th>Title</th><th>Link</th><th>Action</th></tr>' +
-      s.docs.map(d => {
-        let x = d.data();
-        return '<tr><td><b>' + esc(x.subject) + '</b></td><td>' + esc(x.title) + '</td><td><a href="' + esc(x.url) + '" target="_blank" rel="noopener">Open</a></td><td><button class="danger" style="padding:6px 12px; font-size:12px;" onclick="deleteNote(\'' + d.id + '\')">Delete</button></td></tr>';
-      }).join("") + '</table></div>';
-  } catch(e) {
-    box.innerHTML = '<p class="status-msg error">Could not load notes: ' + esc(e.message) + '</p>';
-  }
-}
-
-window.deleteNote = async id => {
-  if (!confirm("Are you sure you want to delete this note?")) return;
-  try {
-    await db.collection("notes").doc(id).delete();
-    renderMyUploadedNotes();
-  } catch(e) {
-    alert("Delete failed: " + e.message);
-  }
-};
-
-/* Action 1: Upload File Handler */
-window.uploadPdfFile = async () => {
-  let btn = $("btnUploadFile"),
-      subject = ($("fileNoteSubject").value || "").trim(),
-      title = ($("fileNoteTitle").value || "").trim(),
-      fileInput = $("noteFile"),
-      file = fileInput.files ? fileInput.files[0] : null,
-      msgEl = $("fileNoteMsg");
-
-  if (!subject || !title || !file) {
-    msgEl.textContent = "Please fill subject, title, and select a PDF file.";
-    msgEl.className = "status-msg error";
-    return;
-  }
-  if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-    msgEl.textContent = "Only PDF files are allowed.";
-    msgEl.className = "status-msg error";
-    return;
-  }
-  if (file.size > 10 * 1024 * 1024) {
-    msgEl.textContent = "PDF file size must be 10 MB or smaller.";
-    msgEl.className = "status-msg error";
-    return;
-  }
-
-  try {
-    btn.disabled = true;
-    btn.textContent = "Uploading (0%)...";
-    msgEl.textContent = "Starting upload to storage...";
-    msgEl.className = "status-msg";
-
-    await loadStorage();
-    let branch = (currentProfile.branch || "").trim();
-    let safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    let path = "notes/" + branch + "/" + currentUser.uid + "/" + Date.now() + "_" + safeName;
-    let ref = storage.ref().child(path);
-    let uploadTask = ref.put(file, { contentType: "application/pdf" });
-
-    uploadTask.on("state_changed",
-      snap => {
-        let progress = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
-        btn.textContent = "Uploading (" + progress + "%)...";
-      },
-      err => { throw err; }
-    );
-
-    await uploadTask;
-    let url = await ref.getDownloadURL();
-
-    await db.collection("notes").add({
-      subject,
-      title,
-      url,
-      storagePath: path,
-      fileName: file.name,
-      branch,
-      uploadedBy: currentUser.uid,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-
-    msgEl.textContent = "PDF file uploaded and saved successfully!";
-    msgEl.className = "status-msg success";
-    $("fileNoteSubject").value = "";
-    $("fileNoteTitle").value = "";
-    $("noteFile").value = "";
-    renderMyUploadedNotes();
-  } catch(e) {
-    msgEl.textContent = "Upload failed: " + e.message;
-    msgEl.className = "status-msg error";
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Upload & Save PDF";
-  }
-};
-
-/* Action 2: Save External Link Handler */
-window.savePdfLink = async () => {
-  let btn = $("btnUploadLink"),
-      subject = ($("linkNoteSubject").value || "").trim(),
-      title = ($("linkNoteTitle").value || "").trim(),
-      link = ($("noteLink").value || "").trim(),
-      msgEl = $("linkNoteMsg");
-
-  if (!subject || !title || !link) {
-    msgEl.textContent = "Please fill subject, title, and paste the PDF link.";
-    msgEl.className = "status-msg error";
-    return;
-  }
-  if (!/^https?:\/\/\S+$/i.test(link)) {
-    msgEl.textContent = "Link must start with https:// or http://";
-    msgEl.className = "status-msg error";
-    return;
-  }
-
-  try {
-    btn.disabled = true;
-    btn.textContent = "Saving Link...";
-    let branch = (currentProfile.branch || "").trim();
-
-    await db.collection("notes").add({
-      subject,
-      title,
-      url: link,
-      fileName: "Cloud Link",
-      branch,
-      uploadedBy: currentUser.uid,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-
-    msgEl.textContent = "Note link saved successfully!";
-    msgEl.className = "status-msg success";
-    $("linkNoteSubject").value = "";
-    $("linkNoteTitle").value = "";
-    $("noteLink").value = "";
-    renderMyUploadedNotes();
-  } catch(e) {
-    msgEl.textContent = "Save failed: " + e.message;
-    msgEl.className = "status-msg error";
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Save Note Link";
-  }
-};
+async function loadCrNotes(){var el=$("crNotes");if(!el)return;try{var s=await db.collection("notes").where("uploadedBy","==",currentUser.uid).get();var arr=s.docs.map(function(d){return Object.assign({id:d.id},d.data());});arr.sort(function(a,b){return((b.createdAt&&b.createdAt.seconds)||0)-((a.createdAt&&a.createdAt.seconds)||0);});el.innerHTML=arr.length?arr.map(function(x){return '<div class="notice"><b>'+esc(x.subject)+'</b><p>'+esc(x.title)+'</p><a target="_blank" rel="noopener" href="'+esc(x.url)+'">Open PDF →</a> <button class="danger small-btn" onclick="deleteNote(\''+x.id+'\')">Delete</button></div>';}).join(""):'<p class="muted">You have not uploaded any notes yet.</p>';}catch(e){el.innerHTML='<p class="muted">Could not load your notes: '+esc(e.message)+'</p>';}}
+window.saveNoteLink=async function(){var m=$("noteMsg"),subject=$("linkSubject").value.trim(),title=$("linkTitle").value.trim(),link=($("noteLink").value||"").trim();if(!subject||!title)return m.textContent="Enter subject and title for the link.";if(!/^https:\/\/\S+$/i.test(link))return m.textContent="Link must start with https:// and contain no spaces.";m.textContent="Saving link…";try{await db.collection("notes").add({subject:subject,title:title,url:link,fileName:"",branch:currentProfile.branch,uploadedBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});m.textContent="✔ Note link saved.";$("linkSubject").value="";$("linkTitle").value="";$("noteLink").value="";loadCrNotes();}catch(e){m.textContent="Save failed: "+e.message;}};
+window.uploadNotePDF=async function(){var m=$("noteMsg"),subject=$("fileSubject").value.trim(),title=$("fileTitle").value.trim(),file=$("noteFile").files[0];if(!subject||!title||!file)return m.textContent="Enter subject, title and choose a PDF file.";if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))return m.textContent="Only PDF files are allowed.";if(file.size>10*1024*1024)return m.textContent="PDF must be 10 MB or smaller.";var path="notes/"+currentProfile.branch+"/"+currentUser.uid+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");try{m.textContent="Uploading…";await loadStorage();var ref=storage.ref().child(path);await ref.put(file,{contentType:"application/pdf"});var url=await ref.getDownloadURL();await db.collection("notes").add({subject:subject,title:title,url:url,storagePath:path,fileName:file.name,branch:currentProfile.branch,uploadedBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});m.textContent="✔ PDF uploaded successfully.";$("fileSubject").value="";$("fileTitle").value="";$("noteFile").value="";loadCrNotes();}catch(e){m.textContent="Upload failed: "+e.message;}};
+window.deleteNote=async function(id){if(!confirm("Delete this note?"))return;try{await db.collection("notes").doc(id).delete();loadCrNotes();}catch(e){alert(e.message);}};
 </script>
 </body>
 </html>
