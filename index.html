@@ -1212,7 +1212,8 @@ async function teacherTab(tab, c) {
                 headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
                 body: JSON.stringify({ attendanceId: absentIds[0] })
               });
-              $("teacherMsg").textContent = r.ok ? "Attendance saved. SMS queued." : "Saved, but SMS error.";
+let data = await r.json().catch(() => ({}));
+$("teacherMsg").textContent = r.ok ? "Attendance saved. SMS queued." : "Saved, but SMS error: " + (data.error || r.status);
             } catch(smsError) {
               $("teacherMsg").textContent = "Attendance saved, SMS failed: " + smsError.message;
             }
