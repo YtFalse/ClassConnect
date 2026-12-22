@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#ffffff">
 <title>KCESCOEM</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,8 +22,10 @@ var shown=false;try{shown=sessionStorage.getItem("cm_splash")==="1";}catch(e){}
 if(shown)return;
 try{sessionStorage.setItem("cm_splash","1");}catch(e){}
 d.classList.add("cm-splash");
+var tc=document.querySelector('meta[name="theme-color"]');
+if(tc)tc.content="#14213d";
 var t0=Date.now(),done=false;
-function hide(){if(done)return;done=true;setTimeout(function(){d.classList.add("cm-out");setTimeout(function(){d.classList.remove("cm-splash","cm-out");},450);},Math.max(0,1200-(Date.now()-t0)));}
+function hide(){if(done)return;done=true;setTimeout(function(){d.classList.add("cm-out");setTimeout(function(){d.classList.remove("cm-splash","cm-out");if(tc)tc.content="#ffffff";},450);},Math.max(0,1200-(Date.now()-t0)));}
 window.cmHide=hide;
 setTimeout(hide,5000);
 }catch(e){}})();
@@ -110,8 +112,8 @@ html.in-app footer{display:none}
 
 /* Loading screen */
 #splash{display:none}
-html.cm-splash{overflow:hidden;background:#4f46e5}
-html.cm-splash #splash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:linear-gradient(170deg,#4f46e5,#312e81);color:#fff;transition:opacity .4s}
+html.cm-splash{overflow:hidden;background:#14213d}
+html.cm-splash #splash{position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#14213d;color:#fff;transition:opacity .4s}
 html.cm-splash.cm-out #splash{opacity:0}
 .sp-logo{position:relative;width:130px;height:130px;display:flex;align-items:center;justify-content:center}
 .sp-logo::before,.sp-logo::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;border:3px solid transparent;border-top-color:#22d3ee;border-bottom-color:#22d3ee;animation:spin 1.4s linear infinite}
@@ -243,6 +245,7 @@ function setMsg(id,t,ok){let el=$(id);if(el){el.textContent=t;el.className="stat
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function localDate(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function slug(s){return String(s||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+function rollKey(r){return String(r||"").trim().toLowerCase().replace(/^0+(?=\d)/,"");}
 function pct(p,a){let n=p+a;return n?Math.round(p/n*100):0;}
 function isCRUser(x){return x.role==="cr"||(x.role==="student"&&x.isCR===true);}
 function branchOptions(){return branches.map(b=>'<option>'+esc(b)+'</option>').join("");}
@@ -392,19 +395,48 @@ async function teacherTab(tab,c){
   students.sort((a,b)=>String(a.roll||"").localeCompare(String(b.roll||""),undefined,{numeric:true}));
 
   if(tab==="attendance"){
-    let att=await getAttendance();
-    c.innerHTML='<h3>Attendance — '+esc(subject)+'</h3><div class="grid"><div><label>Branch</label><select id="tBranch">'+branchOptions()+'</select></div><div><label>Date</label><input id="tDate" type="date" value="'+localDate()+'"></div></div><div class="toolbar"><button class="secondary" onclick="markAll(\'present\')">Mark All Present</button><button class="secondary" onclick="markAll(\'absent\')">Mark All Absent</button></div><div id="teacherStats" class="notice"></div><div id="teacherRows"></div><button id="saveTeacher" style="margin-top:14px">Save Attendance</button><p id="teacherMsg" class="status-msg"></p>';
-    window.markAll=status=>$("teacherRows").querySelectorAll("select[data-id]").forEach(el=>el.value=status);
+    let att=await getAttendance(),applied="";
+    c.innerHTML='<h3>Attendance — '+esc(subject)+'</h3><div class="grid"><div><label>Branch</label><select id="tBranch">'+branchOptions()+'</select></div><div><label>Date</label><input id="tDate" type="date" value="'+localDate()+'"></div></div>'+
+      '<div class="notice"><label style="margin-top:0">Absent Roll Numbers</label><input id="absentRolls" inputmode="decimal" placeholder="e.g. 3, 7, 12" autocomplete="off"><button id="applyRolls" style="margin-top:10px">Apply</button><p id="rollMsg" class="status-msg"></p></div>'+
+      '<div class="toolbar"><button class="secondary" onclick="markAll(\'present\')">Mark All Present</button><button class="secondary" onclick="markAll(\'absent\')">Mark All Absent</button></div><div id="teacherStats" class="notice"></div><div id="teacherRows"></div><button id="saveTeacher" style="margin-top:14px">Save Attendance</button><p id="teacherMsg" class="status-msg"></p>';
+
+    function resetRolls(){$("absentRolls").value="";applied="";setMsg("rollMsg","",true);}
+    window.markAll=status=>{resetRolls();$("teacherRows").querySelectorAll("select[data-id]").forEach(el=>el.value=status);};
+
     function fill(){
       let branch=$("tBranch").value,date=$("tDate").value,arr=students.filter(x=>x.branch===branch),saved=att.filter(x=>x.branch===branch&&x.date===date&&x.subjectKey===slug(subject)),map={};
       saved.forEach(x=>map[x.studentId]=x.status);
       $("teacherStats").innerHTML='Saved records: <b>'+saved.length+'</b> / '+arr.length+' students';
       $("teacherRows").innerHTML=table(["Student","Roll","Status","Overall %"],arr.map(x=>{let st=statsFor(att,x.id);return '<tr><td><b>'+esc(x.name)+'</b>'+(isCRUser(x)?' <span class="badge cr">CR</span>':'')+'</td><td>'+esc(x.roll)+'</td><td><select data-id="'+x.id+'" style="min-width:110px"><option value="present">Present</option><option value="absent" '+(map[x.id]==="absent"?"selected":"")+'>Absent</option></select></td><td>'+st.percent+'% ('+st.present+'/'+st.total+')</td></tr>';}).join(""));
     }
-    $("tBranch").onchange=fill;$("tDate").onchange=fill;fill();
+
+    function applyRolls(){
+      let rolls=[...new Set($("absentRolls").value.split(/[\s,.]+/).filter(Boolean).map(rollKey))];
+      if(!rolls.length)return setMsg("rollMsg","Roll number likho, jaise: 3, 7, 12");
+      let arr=students.filter(x=>x.branch===$("tBranch").value);
+      let missing=rolls.filter(r=>!arr.some(x=>rollKey(x.roll)===r));
+      if(missing.length)return setMsg("rollMsg","Ye roll number is branch me nahi mile: "+missing.join(", "));
+      let duplicate=rolls.filter(r=>arr.filter(x=>rollKey(x.roll)===r).length>1);
+      if(duplicate.length)return setMsg("rollMsg","Same roll number wale 2 student hai: "+duplicate.join(", ")+". Ise box se hatao aur list me manually mark karo.");
+      let names=[];
+      $("teacherRows").querySelectorAll("select[data-id]").forEach(el=>{
+        let st=arr.find(x=>x.id===el.dataset.id),isAbsent=rolls.includes(rollKey(st.roll));
+        el.value=isAbsent?"absent":"present";
+        if(isAbsent)names.push(st.name+" ("+st.roll+")");
+      });
+      applied=$("absentRolls").value;
+      setMsg("rollMsg","Absent "+names.length+": "+names.join(", ")+". Check karke Save dabao.",true);
+    }
+
+    $("applyRolls").onclick=applyRolls;
+    $("absentRolls").onkeydown=e=>{if(e.key==="Enter")applyRolls();};
+    $("tBranch").onchange=$("tDate").onchange=()=>{resetRolls();setMsg("teacherMsg","",true);fill();};
+    fill();
+
     $("saveTeacher").onclick=async()=>{
       let date=$("tDate").value,branch=$("tBranch").value,batch=db.batch(),absentIds=[];
       if(!date)return alert("Select date.");
+      if($("absentRolls").value.trim()&&$("absentRolls").value!==applied)return setMsg("teacherMsg","Pehle roll numbers par Apply dabao, ya box khali karo.");
       $("teacherRows").querySelectorAll("select[data-id]").forEach(el=>{
         let id=el.dataset.id,docId=id+"_"+slug(subject)+"_"+date;
         if(el.value==="absent")absentIds.push(docId);
