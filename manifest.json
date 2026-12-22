@@ -1,26 +1,35 @@
-<!DOCTYPE html>
-<meta charset="UTF-8">
-<title>KCESCOEM Icon</title>
-<body style="font-family:sans-serif;text-align:center">
-<canvas id="c" width="512" height="512" style="width:256px;height:256px"></canvas>
-<p><button onclick="save(192)">Download 192</button> <button onclick="save(512)">Download 512</button></p>
-<script>
-const c = document.getElementById("c"), x = c.getContext("2d");
-x.fillStyle = "#14213d";              // background color
-x.fillRect(0, 0, 512, 512);
-x.translate(256, 256);
-x.scale(12, 12);
-x.translate(-12, -12);
-x.fillStyle = "#ffffff";              // icon color
-x.fill(new Path2D("M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3 1 9l11 6 9-4.91V17h2V9L12 3z"));
-
-function save(size) {
-  const out = document.createElement("canvas");
-  out.width = out.height = size;
-  out.getContext("2d").drawImage(c, 0, 0, size, size);
-  const a = document.createElement("a");
-  a.href = out.toDataURL("image/png");
-  a.download = "KCESCOEM_" + size + ".png";
-  a.click();
+{
+  "id": "/ClassConnect/",
+  "name": "KCESCOEM",
+  "short_name": "KCESCOEM",
+  "description": "KCESCOEM college app for attendance, assignments, practicals, notices and study notes.",
+  "start_url": "/ClassConnect/",
+  "scope": "/ClassConnect/",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "auto",
+  "lang": "en",
+  "background_color": "#14213d",
+  "theme_color": "#14213d",
+  "icons": [
+    {
+      "src": "./KCESCOEM_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./KCESCOEM_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./KCESCOEM_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["education"]
 }
-</script>
